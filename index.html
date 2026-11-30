@@ -1,114 +1,132 @@
 
-import tkinter as tk
-from tkinter import messagebox
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Private Access</title>
 
-PASSWORD = "1234"
+<style>
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #080d18;
+    color: white;
+    font-family: Arial, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.container {
+    width: 90%;
+    max-width: 430px;
+    padding: 35px 25px;
+    background: #111c2e;
+    border: 1px solid #087cff;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 0 30px #006aff33;
+}
+h1 {
+    color: #00bfff;
+    letter-spacing: 3px;
+}
+input {
+    width: 100%;
+    padding: 15px;
+    margin: 20px 0;
+    border-radius: 10px;
+    border: 1px solid #168cff;
+    background: #080d18;
+    color: white;
+    font-size: 20px;
+    text-align: center;
+}
+button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    background: #008cff;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+#error {
+    color: #ff5555;
+}
+#letter {
+    display: none;
+    text-align: left;
+    line-height: 1.8;
+}
+</style>
+</head>
 
-def check_password():
-    entered = password_entry.get()
+<body>
 
-    if entered == PASSWORD:
-        login_frame.pack_forget()
-        show_letter()
-    else:
-        messagebox.showerror("Xatolik", "Kod noto‘g‘ri!")
-        password_entry.delete(0, tk.END)
+<div class="container" id="login">
+    <h1>PRIVATE ACCESS</h1>
+    <p>Shaxsiy sahifaga xush kelibsiz</p>
 
-def show_letter():
-    letter_frame.pack(fill="both", expand=True)
+    <input type="password" id="code"
+    placeholder="Kirish kodini kiriting">
 
-    title = tk.Label(
-        letter_frame,
-        text="MEN HAQIMDA",
-        font=("Arial", 22, "bold"),
-        fg="#00c8ff",
-        bg="#101827"
-    )
-    title.pack(pady=25)
+    <button onclick="checkCode()">KIRISH</button>
+    <p id="error"></p>
+</div>
 
-    letter = """
-Salom!
+<div class="container" id="letter">
+    <h1>MEN HAQIMDA</h1>
 
-Men o‘z oldiga katta maqsadlar
-qo‘ygan insonman.
+    <p>
+    Salom! Men Shaxriyor Axmatov.
+    </p>
 
-Bilim olish, yangi texnologiyalarni
-o‘rganish va o‘z ustimda ishlash
-men uchun juda muhim.
+    <p>
+    Men doimo o'z ustimda ishlashga,
+    bilim olishga va yangi marralarni
+    zabt etishga intilaman.
+    </p>
 
-Tibbiyot, anatomiya, biologiya
-va zamonaviy texnologiyalarga
-qiziqaman.
+    <p>
+    Tibbiyot, anatomiya va zamonaviy
+    texnologiyalarga qiziqaman.
+    </p>
 
-Men uchun muvaffaqiyat —
-bu har kuni kechagidan yaxshiroq
-bo‘lishdir.
+    <p>
+    Mening asosiy maqsadim — kuchli
+    bilim, intizom va mehnat orqali
+    katta natijalarga erishish.
+    </p>
 
-Hali oldimda katta rejalar,
-katta maqsadlar va yangi imkoniyatlar bor.
+    <h3 style="color:#00bfff">
+    Bu hali boshlanishi...
+    </h3>
+</div>
 
-Bu hali boshlanishi...
+<script>
+function checkCode() {
+    let code = document.getElementById("code").value;
 
-                    — Men
-"""
+    if (code === "1234") {
+        document.getElementById("login").style.display = "none";
+        document.getElementById("letter").style.display = "block";
+    } else {
+        document.getElementById("error").innerText =
+        "Kod noto'g'ri! Qayta urinib ko'ring.";
+    }
+}
 
-    text = tk.Label(
-        letter_frame,
-        text=letter,
-        font=("Arial", 13),
-        fg="white",
-        bg="#101827",
-        justify="left"
-    )
-    text.pack(padx=20, pady=10)
+document.getElementById("code").addEventListener("keydown",
+function(e) {
+    if (e.key === "Enter") checkCode();
+});
+</script>
 
-
-root = tk.Tk()
-root.title("Personal Letter")
-root.geometry("500x600")
-root.configure(bg="#101827")
-root.resizable(False, False)
-
-login_frame = tk.Frame(root, bg="#101827")
-login_frame.pack(fill="both", expand=True)
-
-tk.Label(
-    login_frame,
-    text="PRIVATE ACCESS",
-    font=("Arial", 23, "bold"),
-    fg="#00c8ff",
-    bg="#101827"
-).pack(pady=(150, 25))
-
-tk.Label(
-    login_frame,
-    text="Kirish kodini kiriting",
-    font=("Arial", 13),
-    fg="white",
-    bg="#101827"
-).pack(pady=10)
-
-password_entry = tk.Entry(
-    login_frame,
-    font=("Arial", 18),
-    show="*",
-    justify="center",
-    width=15
-)
-password_entry.pack(pady=15)
-
-tk.Button(
-    login_frame,
-    text="KIRISH",
-    font=("Arial", 13, "bold"),
-    bg="#00aaff",
-    fg="white",
-    width=15,
-    command=check_password
-).pack(pady=20)
-
-root.bind("<Return>", lambda event: check_password())
-
-letter_frame = tk.Frame(root, bg="#101827")
-
-root.mainloop()
+</body>
+</html>
