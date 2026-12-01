@@ -4,128 +4,201 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Private Access</title>
-
+<title>ShahriyorAI Education</title>
 <style>
-* {
-    box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#080d19;
+ color:white;
 }
-body {
-    margin: 0;
-    min-height: 100vh;
-    background: #080d18;
-    color: white;
-    font-family: Arial, sans-serif;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+header{
+ padding:22px 7%;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ border-bottom:1px solid #26314a;
 }
-.container {
-    width: 90%;
-    max-width: 430px;
-    padding: 35px 25px;
-    background: #111c2e;
-    border: 1px solid #087cff;
-    border-radius: 20px;
-    text-align: center;
-    box-shadow: 0 0 30px #006aff33;
+.logo{
+ font-size:24px;
+ font-weight:bold;
+ color:#8c9cff;
 }
-h1 {
-    color: #00bfff;
-    letter-spacing: 3px;
+nav a{
+ color:#b9c4dc;
+ text-decoration:none;
+ margin-left:20px;
 }
-input {
-    width: 100%;
-    padding: 15px;
-    margin: 20px 0;
-    border-radius: 10px;
-    border: 1px solid #168cff;
-    background: #080d18;
-    color: white;
-    font-size: 20px;
-    text-align: center;
+.hero{
+ padding:90px 7%;
+ background:linear-gradient(120deg,#172c54,#21183f);
 }
-button {
-    width: 100%;
-    padding: 14px;
-    border: none;
-    border-radius: 10px;
-    background: #008cff;
-    color: white;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
+.hero h1{
+ font-size:45px;
+ max-width:650px;
 }
-#error {
-    color: #ff5555;
+.hero p{
+ color:#bdc8df;
+ max-width:550px;
+ line-height:1.7;
 }
-#letter {
-    display: none;
-    text-align: left;
-    line-height: 1.8;
+button{
+ background:linear-gradient(90deg,#527fff,#965cff);
+ border:0;
+ color:white;
+ padding:13px 22px;
+ border-radius:9px;
+ cursor:pointer;
+}
+.container{padding:35px 7%}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:18px;
+}
+.card{
+ background:#121d30;
+ border:1px solid #293854;
+ padding:22px;
+ border-radius:15px;
+}
+.card h3{color:#91aaff}
+.card p{color:#aab8d0}
+select,input{
+ background:#121d30;
+ color:white;
+ border:1px solid #344463;
+ padding:12px;
+ border-radius:8px;
+}
+footer{
+ padding:25px;
+ text-align:center;
+ color:#8795ae;
+ border-top:1px solid #26314a;
 }
 </style>
 </head>
-
 <body>
 
-<div class="container" id="login">
-    <h1>PRIVATE ACCESS</h1>
-    <p>Shaxsiy sahifaga xush kelibsiz</p>
+<header>
+ <div class="logo">ShahriyorAI</div>
+ <nav>
+  <a href="#courses">Courses</a>
+  <a href="#quiz">Quiz</a>
+  <a href="#about">About</a>
+ </nav>
+</header>
 
-    <input type="password" id="code"
-    placeholder="Kirish kodini kiriting">
+<section class="hero">
+ <h1>Bilim olishning yangi usuli.</h1>
+ <p>
+ ShahriyorAI Education — universitet talabalari
+ uchun zamonaviy, ko‘p tilli ta'lim platformasi.
+ O‘rganing, test ishlang va rivojlaning.
+ </p>
+ <button onclick="document.getElementById('courses').scrollIntoView({behavior:'smooth'})">
+ Boshlash →
+ </button>
+</section>
 
-    <button onclick="checkCode()">KIRISH</button>
-    <p id="error"></p>
-</div>
+<section class="container" id="courses">
+ <h2>📚 Fanlar katalogi</h2>
+ <div class="grid" id="courseList"></div>
+</section>
 
-<div class="container" id="letter">
-    <h1>MEN HAQIMDA</h1>
+<section class="container" id="quiz">
+ <h2>🧠 Bilimingizni sinang</h2>
+ <div class="card">
+  <h3 id="question">HTML nima?</h3>
+  <div id="answers"></div>
+  <p id="result"></p>
+  <button onclick="nextQuestion()">Keyingi savol</button>
+ </div>
+</section>
 
-    <p>
-    Salom! Men Shaxriyor Axmatov.
-    </p>
+<section class="container" id="about">
+ <div class="card">
+  <h2>ShahriyorAI Education</h2>
+  <p>Open-source educational platform.</p>
+  <p>Uzbek · Русский · English</p>
+ </div>
+</section>
 
-    <p>
-    Men doimo o'z ustimda ishlashga,
-    bilim olishga va yangi marralarni
-    zabt etishga intilaman.
-    </p>
-
-    <p>
-    Tibbiyot, anatomiya va zamonaviy
-    texnologiyalarga qiziqaman.
-    </p>
-
-    <p>
-    Mening asosiy maqsadim — kuchli
-    bilim, intizom va mehnat orqali
-    katta natijalarga erishish.
-    </p>
-
-    <h3 style="color:#00bfff">
-    Bu hali boshlanishi...
-    </h3>
-</div>
+<footer>
+ © 2026 ShahriyorAI Education · Open Source
+</footer>
 
 <script>
-function checkCode() {
-    let code = document.getElementById("code").value;
+const courses=[
+ "Anatomiya",
+ "Fiziologiya",
+ "Kimyo",
+ "Biologiya",
+ "Biofizika",
+ "Tibbiy lotin tili"
+];
 
-    if (code === "1234") {
-        document.getElementById("login").style.display = "none";
-        document.getElementById("letter").style.display = "block";
-    } else {
-        document.getElementById("error").innerText =
-        "Kod noto'g'ri! Qayta urinib ko'ring.";
-    }
+document.getElementById("courseList").innerHTML=
+courses.map(name=>`
+ <div class="card">
+  <h3>${name}</h3>
+  <p>Universitet fani</p>
+  <button onclick="alert('${name}')">
+   O‘rganish
+  </button>
+ </div>
+`).join("");
+
+const questions=[
+ {
+  q:"Anatomiya nimani o‘rganadi?",
+  a:["Inson tanasini","Faqat kasalliklarni","Kimyoviy moddalarni"],
+  correct:0
+ },
+ {
+  q:"Yurak qaysi tizimga kiradi?",
+  a:["Nafas olish","Qon aylanish","Ovqat hazm qilish"],
+  correct:1
+ },
+ {
+  q:"Suv formulasi qaysi?",
+  a:["CO2","H2O","O2"],
+  correct:1
+ }
+];
+
+let current=0;
+let answered=false;
+
+function showQuestion(){
+ answered=false;
+ const q=questions[current];
+ document.getElementById("question").textContent=q.q;
+ document.getElementById("result").textContent="";
+ document.getElementById("answers").innerHTML=
+ q.a.map((a,i)=>`
+ <p>
+ <button onclick="checkAnswer(${i})">${a}</button>
+ </p>
+ `).join("");
 }
 
-document.getElementById("code").addEventListener("keydown",
-function(e) {
-    if (e.key === "Enter") checkCode();
-});
+function checkAnswer(index){
+ if(answered)return;
+ answered=true;
+ const q=questions[current];
+ document.getElementById("result").textContent=
+ index===q.correct?"✅ To‘g‘ri javob!":"❌ Noto‘g‘ri javob!";
+}
+
+function nextQuestion(){
+ current=(current+1)%questions.length;
+ showQuestion();
+}
+
+showQuestion();
 </script>
 
 </body>
