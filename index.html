@@ -1,56 +1,52 @@
-
 <!DOCTYPE html>
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080c16">
 <title>ShahriyorAI Education</title>
 <style>
+:root {
+  --bg:#080c16;
+  --panel:#121d30;
+  --line:#293854;
+  --text:#edf3ff;
+  --muted:#aab8d0;
+  --blue:#527fff;
+  --purple:#965cff;
+}
 *{box-sizing:border-box}
 body{
  margin:0;
  font-family:Arial,sans-serif;
- background:#080d19;
- color:white;
+ background:var(--bg);
+ color:var(--text);
 }
 header{
- padding:22px 7%;
+ padding:20px 7%;
  display:flex;
  justify-content:space-between;
  align-items:center;
- border-bottom:1px solid #26314a;
+ border-bottom:1px solid var(--line);
+ position:sticky;
+ top:0;
+ background:#080c16ee;
+ z-index:10;
 }
-.logo{
- font-size:24px;
- font-weight:bold;
- color:#8c9cff;
+.logo{font-size:23px;font-weight:bold;color:#91aaff}
+nav a{color:#b9c4dc;text-decoration:none;margin-left:18px}
+button{
+ background:linear-gradient(90deg,var(--blue),var(--purple));
+ border:0;color:white;padding:12px 19px;
+ border-radius:9px;cursor:pointer;font-weight:bold;
 }
-nav a{
- color:#b9c4dc;
- text-decoration:none;
- margin-left:20px;
-}
+button:disabled{opacity:.4}
 .hero{
- padding:90px 7%;
+ padding:85px 7%;
  background:linear-gradient(120deg,#172c54,#21183f);
 }
-.hero h1{
- font-size:45px;
- max-width:650px;
-}
-.hero p{
- color:#bdc8df;
- max-width:550px;
- line-height:1.7;
-}
-button{
- background:linear-gradient(90deg,#527fff,#965cff);
- border:0;
- color:white;
- padding:13px 22px;
- border-radius:9px;
- cursor:pointer;
-}
+.hero h1{font-size:clamp(32px,5vw,52px);max-width:700px}
+.hero p{color:#bdc8df;max-width:570px;line-height:1.8}
 .container{padding:35px 7%}
 .grid{
  display:grid;
@@ -58,25 +54,54 @@ button{
  gap:18px;
 }
 .card{
- background:#121d30;
- border:1px solid #293854;
- padding:22px;
- border-radius:15px;
+ background:var(--panel);
+ border:1px solid var(--line);
+ padding:22px;border-radius:15px;
 }
 .card h3{color:#91aaff}
-.card p{color:#aab8d0}
-select,input{
- background:#121d30;
- color:white;
- border:1px solid #344463;
- padding:12px;
- border-radius:8px;
+.card p{color:var(--muted);line-height:1.6}
+input,select{
+ background:#121d30;color:white;
+ border:1px solid #344463;padding:12px;
+ border-radius:8px;width:100%;margin:7px 0;
+}
+.answer{
+ display:block;width:100%;margin:9px 0;
+ text-align:left;background:#243653;
+}
+.answer.correct{background:#176b4c}
+.answer.wrong{background:#87374c}
+.stats{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+ gap:12px;margin-top:25px;
+}
+.stat{
+ background:#121d30;border:1px solid var(--line);
+ border-radius:12px;padding:18px;
+}
+.stat strong{display:block;font-size:27px;color:#91aaff}
+.task{
+ display:flex;align-items:center;gap:10px;
+ padding:12px;background:#1a2940;
+ margin:8px 0;border-radius:9px;
+}
+.task input{width:auto}
+.task.done span{text-decoration:line-through;color:#8492a9}
+.flash{
+ min-height:160px;display:grid;place-items:center;
+ text-align:center;cursor:pointer;
+ background:linear-gradient(135deg,#1d3763,#30204f);
 }
 footer{
- padding:25px;
- text-align:center;
- color:#8795ae;
- border-top:1px solid #26314a;
+ padding:25px;text-align:center;
+ color:#8795ae;border-top:1px solid var(--line);
+}
+@media(max-width:650px){
+ header{padding:16px 5%;flex-wrap:wrap;gap:12px}
+ nav a{margin-left:8px;font-size:12px}
+ .hero{padding:55px 6%}
+ .container{padding:25px 6%}
 }
 </style>
 </head>
@@ -85,36 +110,73 @@ footer{
 <header>
  <div class="logo">ShahriyorAI</div>
  <nav>
-  <a href="#courses">Courses</a>
-  <a href="#quiz">Quiz</a>
-  <a href="#about">About</a>
+  <a href="#courses">Fanlar</a>
+  <a href="#quiz">Test</a>
+  <a href="#planner">Reja</a>
  </nav>
+ <select id="language" style="width:75px">
+  <option value="uz">UZ</option>
+  <option value="ru">RU</option>
+  <option value="en">EN</option>
+ </select>
 </header>
 
 <section class="hero">
- <h1>Bilim olishning yangi usuli.</h1>
- <p>
- ShahriyorAI Education — universitet talabalari
- uchun zamonaviy, ko‘p tilli ta'lim platformasi.
- O‘rganing, test ishlang va rivojlaning.
+ <h1 id="heroTitle">Bilim olishning yangi usuli.</h1>
+ <p id="heroText">
+ ShahriyorAI Education — universitet talabalari uchun
+ zamonaviy ta'lim platformasi.
  </p>
- <button onclick="document.getElementById('courses').scrollIntoView({behavior:'smooth'})">
- Boshlash →
- </button>
+ <button onclick="goCourses()">Boshlash →</button>
+</section>
+
+<section class="container">
+ <h2>📊 Dashboard</h2>
+ <div class="stats">
+  <div class="stat">Fanlar<strong>6</strong></div>
+  <div class="stat">Testlar<strong id="testCount">0</strong></div>
+  <div class="stat">O‘rtacha natija<strong id="average">0%</strong></div>
+  <div class="stat">Vazifalar<strong id="taskCount">0</strong></div>
+ </div>
 </section>
 
 <section class="container" id="courses">
  <h2>📚 Fanlar katalogi</h2>
+ <input id="search" placeholder="Fan qidirish...">
  <div class="grid" id="courseList"></div>
 </section>
 
 <section class="container" id="quiz">
  <h2>🧠 Bilimingizni sinang</h2>
  <div class="card">
-  <h3 id="question">HTML nima?</h3>
-  <div id="answers"></div>
-  <p id="result"></p>
-  <button onclick="nextQuestion()">Keyingi savol</button>
+  <select id="subject"></select>
+  <button onclick="startQuiz()">Testni boshlash</button>
+  <div id="quizArea" style="margin-top:20px">
+   <p>Fan tanlang va testni boshlang.</p>
+  </div>
+ </div>
+</section>
+
+<section class="container" id="flashcards">
+ <h2>🗂 Flashcards</h2>
+ <div class="card flash" id="flashCard" onclick="flipCard()">
+  <div>
+   <h2 id="flashFront">Anatomiya</h2>
+   <p id="flashHint">Javobni ko‘rish uchun bosing</p>
+  </div>
+ </div>
+ <button onclick="previousCard()">←</button>
+ <button onclick="nextCard()">→</button>
+</section>
+
+<section class="container" id="planner">
+ <h2>📅 O‘qish rejasi</h2>
+ <div class="card">
+  <form id="taskForm">
+   <input id="taskInput" placeholder="Vazifa nomi..." required>
+   <button type="submit">+ Vazifa qo‘shish</button>
+  </form>
+  <div id="taskList"></div>
  </div>
 </section>
 
@@ -123,6 +185,7 @@ footer{
   <h2>ShahriyorAI Education</h2>
   <p>Open-source educational platform.</p>
   <p>Uzbek · Русский · English</p>
+  <p>Created for university students.</p>
  </div>
 </section>
 
@@ -132,74 +195,215 @@ footer{
 
 <script>
 const courses=[
- "Anatomiya",
- "Fiziologiya",
- "Kimyo",
- "Biologiya",
- "Biofizika",
- "Tibbiy lotin tili"
+ "Anatomiya","Fiziologiya","Kimyo",
+ "Biologiya","Biofizika","Tibbiy lotin tili"
 ];
 
-document.getElementById("courseList").innerHTML=
-courses.map(name=>`
- <div class="card">
-  <h3>${name}</h3>
-  <p>Universitet fani</p>
-  <button onclick="alert('${name}')">
-   O‘rganish
-  </button>
- </div>
-`).join("");
+const bank=[
+ {q:"Anatomiya nimani o‘rganadi?",
+ a:["Inson tanasini","Kasalliklarni","Kimyoviy moddalarni"],correct:0},
+ {q:"Yurak qaysi tizimga kiradi?",
+ a:["Nafas olish","Qon aylanish","Ovqat hazm qilish"],correct:1},
+ {q:"Suv formulasi qaysi?",
+ a:["CO2","H2O","O2"],correct:1},
+ {q:"Odam skeletida nechta suyak bor?",
+ a:["106","206","306"],correct:1},
+ {q:"Hujayraning energiya markazi nima?",
+ a:["Yadro","Ribosoma","Mitoxondriya"],correct:2}
+];
 
-const questions=[
- {
-  q:"Anatomiya nimani o‘rganadi?",
-  a:["Inson tanasini","Faqat kasalliklarni","Kimyoviy moddalarni"],
-  correct:0
- },
- {
-  q:"Yurak qaysi tizimga kiradi?",
-  a:["Nafas olish","Qon aylanish","Ovqat hazm qilish"],
-  correct:1
- },
- {
-  q:"Suv formulasi qaysi?",
-  a:["CO2","H2O","O2"],
-  correct:1
- }
+const flashcards=[
+ ["Anatomiya","Inson tanasining tuzilishini o‘rganuvchi fan."],
+ ["Yurak","Qonni tomirlar bo‘ylab haydaydigan a'zo."],
+ ["Femur","Son suyagi."],
+ ["DNK","Irsiy axborotni saqlovchi molekula."],
+ ["Mitoxondriya","Hujayrada energiya ishlab chiqarishda qatnashadi."]
 ];
 
 let current=0;
 let answered=false;
+let score=0;
+let flashIndex=0;
+let flipped=false;
+
+let history=JSON.parse(localStorage.getItem("sai_history")||"[]");
+let tasks=JSON.parse(localStorage.getItem("sai_tasks")||"[]");
+
+function renderCourses(filter=""){
+ document.getElementById("courseList").innerHTML=
+ courses.filter(c=>c.toLowerCase().includes(filter.toLowerCase()))
+ .map((name,i)=>`
+  <div class="card">
+   <h3>${["🫀","🧬","⚗️","🌱","⚡","📖"][i]} ${name}</h3>
+   <p>Universitet fani</p>
+   <button onclick="openCourse('${name}')">O‘rganish</button>
+  </div>
+ `).join("");
+}
+
+function openCourse(name){
+ alert(name+" — o‘quv bo‘limi tez orada kengaytiriladi.");
+}
+
+function goCourses(){
+ document.getElementById("courses").scrollIntoView({behavior:"smooth"});
+}
+
+document.getElementById("subject").innerHTML=
+courses.map((c,i)=>`<option value="${i}">${c}</option>`).join("");
+
+function startQuiz(){
+ current=0;score=0;showQuestion();
+}
 
 function showQuestion(){
  answered=false;
- const q=questions[current];
- document.getElementById("question").textContent=q.q;
- document.getElementById("result").textContent="";
- document.getElementById("answers").innerHTML=
- q.a.map((a,i)=>`
- <p>
- <button onclick="checkAnswer(${i})">${a}</button>
- </p>
- `).join("");
+ const q=bank[current];
+ document.getElementById("quizArea").innerHTML=`
+  <p>Savol ${current+1} / ${bank.length}</p>
+  <h3>${q.q}</h3>
+  <div>
+   ${q.a.map((a,i)=>`
+    <button class="answer" onclick="checkAnswer(${i})">${a}</button>
+   `).join("")}
+  </div>
+  <p id="feedback"></p>
+  <button id="nextBtn" onclick="nextQuestion()" disabled>Keyingi →</button>
+ `;
 }
 
 function checkAnswer(index){
  if(answered)return;
  answered=true;
- const q=questions[current];
- document.getElementById("result").textContent=
- index===q.correct?"✅ To‘g‘ri javob!":"❌ Noto‘g‘ri javob!";
+ const q=bank[current];
+ document.querySelectorAll(".answer").forEach((b,i)=>{
+  if(i===q.correct)b.classList.add("correct");
+  else if(i===index)b.classList.add("wrong");
+ });
+ if(index===q.correct){
+  score++;
+  document.getElementById("feedback").textContent="✅ To‘g‘ri javob!";
+ }else{
+  document.getElementById("feedback").textContent="❌ Noto‘g‘ri javob!";
+ }
+ document.getElementById("nextBtn").disabled=false;
 }
 
 function nextQuestion(){
- current=(current+1)%questions.length;
- showQuestion();
+ current++;
+ if(current<bank.length)showQuestion();
+ else finishQuiz();
 }
 
-showQuestion();
-</script>
+function finishQuiz(){
+ const percent=Math.round(score/bank.length*100);
+ history.unshift({score:percent,date:new Date().toISOString()});
+ localStorage.setItem("sai_history",JSON.stringify(history));
+ document.getElementById("quizArea").innerHTML=`
+  <h2>🏆 Test yakunlandi!</h2>
+  <h1 style="color:#91aaff">${percent}%</h1>
+  <p>To‘g‘ri javoblar: ${score}/${bank.length}</p>
+  <button onclick="startQuiz()">Qayta ishlash</button>
+ `;
+ updateStats();
+}
 
+function renderTasks(){
+ document.getElementById("taskList").innerHTML=
+ tasks.length?tasks.map((t,i)=>`
+  <div class="task ${t.done?"done":""}">
+   <input type="checkbox" ${t.done?"checked":""}
+    onchange="toggleTask(${i})">
+   <span style="flex:1">${escapeHTML(t.text)}</span>
+   <button onclick="deleteTask(${i})">×</button>
+  </div>
+ `).join(""):"<p>Hozircha vazifa yo‘q.</p>";
+ updateStats();
+}
+
+function escapeHTML(s){
+ return s.replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+document.getElementById("taskForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const input=document.getElementById("taskInput");
+ if(!input.value.trim())return;
+ tasks.push({text:input.value.trim(),done:false});
+ input.value="";
+ saveTasks();
+});
+
+function toggleTask(i){
+ tasks[i].done=!tasks[i].done;
+ saveTasks();
+}
+
+function deleteTask(i){
+ tasks.splice(i,1);
+ saveTasks();
+}
+
+function saveTasks(){
+ localStorage.setItem("sai_tasks",JSON.stringify(tasks));
+ renderTasks();
+}
+
+function flipCard(){
+ flipped=!flipped;
+ renderFlash();
+}
+
+function renderFlash(){
+ const item=flashcards[flashIndex];
+ document.getElementById("flashFront").textContent=
+ flipped?item[1]:item[0];
+ document.getElementById("flashHint").textContent=
+ flipped?"Javob":"Javobni ko‘rish uchun bosing";
+}
+
+function nextCard(){
+ flashIndex=(flashIndex+1)%flashcards.length;
+ flipped=false;renderFlash();
+}
+
+function previousCard(){
+ flashIndex=(flashIndex-1+flashcards.length)%flashcards.length;
+ flipped=false;renderFlash();
+}
+
+function updateStats(){
+ document.getElementById("testCount").textContent=history.length;
+ document.getElementById("taskCount").textContent=
+ tasks.filter(t=>!t.done).length;
+ const avg=history.length?
+ Math.round(history.reduce((s,h)=>s+h.score,0)/history.length):0;
+ document.getElementById("average").textContent=avg+"%";
+}
+
+document.getElementById("search").addEventListener("input",e=>{
+ renderCourses(e.target.value);
+});
+
+const translations={
+ uz:["Bilim olishning yangi usuli.","ShahriyorAI Education — universitet talabalari uchun zamonaviy ta'lim platformasi."],
+ ru:["Новый способ получать знания.","ShahriyorAI Education — современная образовательная платформа для студентов."],
+ en:["A new way to learn.","ShahriyorAI Education is a modern learning platform for university students."]
+};
+
+document.getElementById("language").addEventListener("change",e=>{
+ const t=translations[e.target.value];
+ document.getElementById("heroTitle").textContent=t[0];
+ document.getElementById("heroText").textContent=t[1];
+});
+
+renderCourses();
+renderTasks();
+updateStats();
+renderFlash();
+</script>
 </body>
 </html>
