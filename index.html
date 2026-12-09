@@ -1,409 +1,497 @@
-<!DOCTYPE html>
-<html lang="uz">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080c16">
-<title>ShahriyorAI Education</title>
-<style>
-:root {
-  --bg:#080c16;
-  --panel:#121d30;
-  --line:#293854;
-  --text:#edf3ff;
-  --muted:#aab8d0;
-  --blue:#527fff;
-  --purple:#965cff;
-}
-*{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:var(--bg);
- color:var(--text);
-}
-header{
- padding:20px 7%;
- display:flex;
- justify-content:space-between;
- align-items:center;
- border-bottom:1px solid var(--line);
- position:sticky;
- top:0;
- background:#080c16ee;
- z-index:10;
-}
-.logo{font-size:23px;font-weight:bold;color:#91aaff}
-nav a{color:#b9c4dc;text-decoration:none;margin-left:18px}
-button{
- background:linear-gradient(90deg,var(--blue),var(--purple));
- border:0;color:white;padding:12px 19px;
- border-radius:9px;cursor:pointer;font-weight:bold;
-}
-button:disabled{opacity:.4}
-.hero{
- padding:85px 7%;
- background:linear-gradient(120deg,#172c54,#21183f);
-}
-.hero h1{font-size:clamp(32px,5vw,52px);max-width:700px}
-.hero p{color:#bdc8df;max-width:570px;line-height:1.8}
-.container{padding:35px 7%}
-.grid{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
- gap:18px;
-}
-.card{
- background:var(--panel);
- border:1px solid var(--line);
- padding:22px;border-radius:15px;
-}
-.card h3{color:#91aaff}
-.card p{color:var(--muted);line-height:1.6}
-input,select{
- background:#121d30;color:white;
- border:1px solid #344463;padding:12px;
- border-radius:8px;width:100%;margin:7px 0;
-}
-.answer{
- display:block;width:100%;margin:9px 0;
- text-align:left;background:#243653;
-}
-.answer.correct{background:#176b4c}
-.answer.wrong{background:#87374c}
-.stats{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
- gap:12px;margin-top:25px;
-}
-.stat{
- background:#121d30;border:1px solid var(--line);
- border-radius:12px;padding:18px;
-}
-.stat strong{display:block;font-size:27px;color:#91aaff}
-.task{
- display:flex;align-items:center;gap:10px;
- padding:12px;background:#1a2940;
- margin:8px 0;border-radius:9px;
-}
-.task input{width:auto}
-.task.done span{text-decoration:line-through;color:#8492a9}
-.flash{
- min-height:160px;display:grid;place-items:center;
- text-align:center;cursor:pointer;
- background:linear-gradient(135deg,#1d3763,#30204f);
-}
-footer{
- padding:25px;text-align:center;
- color:#8795ae;border-top:1px solid var(--line);
-}
-@media(max-width:650px){
- header{padding:16px 5%;flex-wrap:wrap;gap:12px}
- nav a{margin-left:8px;font-size:12px}
- .hero{padding:55px 6%}
- .container{padding:25px 6%}
-}
-</style>
-</head>
-<body>
 
-<header>
- <div class="logo">ShahriyorAI</div>
- <nav>
-  <a href="#courses">Fanlar</a>
-  <a href="#quiz">Test</a>
-  <a href="#planner">Reja</a>
- </nav>
- <select id="language" style="width:75px">
-  <option value="uz">UZ</option>
-  <option value="ru">RU</option>
-  <option value="en">EN</option>
- </select>
-</header>
+# ============================================================
+# YUNG MODULI - VIRTUAL FIZIK LABORATORIYA
+# Fan: Tibbiy va biologik fizika
+# Mavzu: Qattiq jismlar va biologik to'qimalarning Yung moduli
+# Muallif: Shaxriyor Axmatov
+# ============================================================
 
-<section class="hero">
- <h1 id="heroTitle">Bilim olishning yangi usuli.</h1>
- <p id="heroText">
- ShahriyorAI Education — universitet talabalari uchun
- zamonaviy ta'lim platformasi.
- </p>
- <button onclick="goCourses()">Boshlash →</button>
-</section>
+import math
+import csv
+import os
+from datetime import datetime
+from statistics import mean, stdev
 
-<section class="container">
- <h2>📊 Dashboard</h2>
- <div class="stats">
-  <div class="stat">Fanlar<strong>6</strong></div>
-  <div class="stat">Testlar<strong id="testCount">0</strong></div>
-  <div class="stat">O‘rtacha natija<strong id="average">0%</strong></div>
-  <div class="stat">Vazifalar<strong id="taskCount">0</strong></div>
- </div>
-</section>
+# -------------------- SOZLAMALAR --------------------
 
-<section class="container" id="courses">
- <h2>📚 Fanlar katalogi</h2>
- <input id="search" placeholder="Fan qidirish...">
- <div class="grid" id="courseList"></div>
-</section>
+G = 9.81
+YUKLAR = [0.5, 1.0, 1.5, 2.0]
 
-<section class="container" id="quiz">
- <h2>🧠 Bilimingizni sinang</h2>
- <div class="card">
-  <select id="subject"></select>
-  <button onclick="startQuiz()">Testni boshlash</button>
-  <div id="quizArea" style="margin-top:20px">
-   <p>Fan tanlang va testni boshlang.</p>
-  </div>
- </div>
-</section>
+# -------------------- DIZAYN --------------------
 
-<section class="container" id="flashcards">
- <h2>🗂 Flashcards</h2>
- <div class="card flash" id="flashCard" onclick="flipCard()">
-  <div>
-   <h2 id="flashFront">Anatomiya</h2>
-   <p id="flashHint">Javobni ko‘rish uchun bosing</p>
-  </div>
- </div>
- <button onclick="previousCard()">←</button>
- <button onclick="nextCard()">→</button>
-</section>
+def chiziq():
+    print("=" * 76)
 
-<section class="container" id="planner">
- <h2>📅 O‘qish rejasi</h2>
- <div class="card">
-  <form id="taskForm">
-   <input id="taskInput" placeholder="Vazifa nomi..." required>
-   <button type="submit">+ Vazifa qo‘shish</button>
-  </form>
-  <div id="taskList"></div>
- </div>
-</section>
 
-<section class="container" id="about">
- <div class="card">
-  <h2>ShahriyorAI Education</h2>
-  <p>Open-source educational platform.</p>
-  <p>Uzbek · Русский · English</p>
-  <p>Created for university students.</p>
- </div>
-</section>
+def sarlavha(matn):
+    chiziq()
+    print(matn.center(76))
+    chiziq()
 
-<footer>
- © 2026 ShahriyorAI Education · Open Source
-</footer>
 
-<script>
-const courses=[
- "Anatomiya","Fiziologiya","Kimyo",
- "Biologiya","Biofizika","Tibbiy lotin tili"
-];
+def raqam_ol(matn, minimum=None):
+    while True:
+        try:
+            qiymat = float(input(matn))
 
-const bank=[
- {q:"Anatomiya nimani o‘rganadi?",
- a:["Inson tanasini","Kasalliklarni","Kimyoviy moddalarni"],correct:0},
- {q:"Yurak qaysi tizimga kiradi?",
- a:["Nafas olish","Qon aylanish","Ovqat hazm qilish"],correct:1},
- {q:"Suv formulasi qaysi?",
- a:["CO2","H2O","O2"],correct:1},
- {q:"Odam skeletida nechta suyak bor?",
- a:["106","206","306"],correct:1},
- {q:"Hujayraning energiya markazi nima?",
- a:["Yadro","Ribosoma","Mitoxondriya"],correct:2}
-];
+            if not math.isfinite(qiymat):
+                print("Xatolik: chekli son kiriting!")
+                continue
 
-const flashcards=[
- ["Anatomiya","Inson tanasining tuzilishini o‘rganuvchi fan."],
- ["Yurak","Qonni tomirlar bo‘ylab haydaydigan a'zo."],
- ["Femur","Son suyagi."],
- ["DNK","Irsiy axborotni saqlovchi molekula."],
- ["Mitoxondriya","Hujayrada energiya ishlab chiqarishda qatnashadi."]
-];
+            if minimum is not None and qiymat <= minimum:
+                print(f"Qiymat {minimum} dan katta bo'lishi kerak!")
+                continue
 
-let current=0;
-let answered=false;
-let score=0;
-let flashIndex=0;
-let flipped=false;
+            return qiymat
 
-let history=JSON.parse(localStorage.getItem("sai_history")||"[]");
-let tasks=JSON.parse(localStorage.getItem("sai_tasks")||"[]");
+        except ValueError:
+            print("Iltimos, son kiriting!")
 
-function renderCourses(filter=""){
- document.getElementById("courseList").innerHTML=
- courses.filter(c=>c.toLowerCase().includes(filter.toLowerCase()))
- .map((name,i)=>`
-  <div class="card">
-   <h3>${["🫀","🧬","⚗️","🌱","⚡","📖"][i]} ${name}</h3>
-   <p>Universitet fani</p>
-   <button onclick="openCourse('${name}')">O‘rganish</button>
-  </div>
- `).join("");
-}
 
-function openCourse(name){
- alert(name+" — o‘quv bo‘limi tez orada kengaytiriladi.");
-}
+# -------------------- FIZIK FORMULALAR --------------------
 
-function goCourses(){
- document.getElementById("courses").scrollIntoView({behavior:"smooth"});
-}
+def ogirlik_kuchi(massa):
+    return massa * G
 
-document.getElementById("subject").innerHTML=
-courses.map((c,i)=>`<option value="${i}">${c}</option>`).join("");
 
-function startQuiz(){
- current=0;score=0;showQuestion();
-}
+def nisbiy_deformatsiya(delta_l, uzunlik):
+    return delta_l / uzunlik
 
-function showQuestion(){
- answered=false;
- const q=bank[current];
- document.getElementById("quizArea").innerHTML=`
-  <p>Savol ${current+1} / ${bank.length}</p>
-  <h3>${q.q}</h3>
-  <div>
-   ${q.a.map((a,i)=>`
-    <button class="answer" onclick="checkAnswer(${i})">${a}</button>
-   `).join("")}
-  </div>
-  <p id="feedback"></p>
-  <button id="nextBtn" onclick="nextQuestion()" disabled>Keyingi →</button>
- `;
-}
 
-function checkAnswer(index){
- if(answered)return;
- answered=true;
- const q=bank[current];
- document.querySelectorAll(".answer").forEach((b,i)=>{
-  if(i===q.correct)b.classList.add("correct");
-  else if(i===index)b.classList.add("wrong");
- });
- if(index===q.correct){
-  score++;
-  document.getElementById("feedback").textContent="✅ To‘g‘ri javob!";
- }else{
-  document.getElementById("feedback").textContent="❌ Noto‘g‘ri javob!";
- }
- document.getElementById("nextBtn").disabled=false;
-}
+def mexanik_kuchlanish(kuch, yuza):
+    return kuch / yuza
 
-function nextQuestion(){
- current++;
- if(current<bank.length)showQuestion();
- else finishQuiz();
-}
 
-function finishQuiz(){
- const percent=Math.round(score/bank.length*100);
- history.unshift({score:percent,date:new Date().toISOString()});
- localStorage.setItem("sai_history",JSON.stringify(history));
- document.getElementById("quizArea").innerHTML=`
-  <h2>🏆 Test yakunlandi!</h2>
-  <h1 style="color:#91aaff">${percent}%</h1>
-  <p>To‘g‘ri javoblar: ${score}/${bank.length}</p>
-  <button onclick="startQuiz()">Qayta ishlash</button>
- `;
- updateStats();
-}
+def yung_moduli(kuch, uzunlik, eni, qalinlik, egilish):
+    """
+    Markaziy yuklangan, ikki tayanchli to'g'ri
+    to'rtburchak kesimli sterjen uchun:
 
-function renderTasks(){
- document.getElementById("taskList").innerHTML=
- tasks.length?tasks.map((t,i)=>`
-  <div class="task ${t.done?"done":""}">
-   <input type="checkbox" ${t.done?"checked":""}
-    onchange="toggleTask(${i})">
-   <span style="flex:1">${escapeHTML(t.text)}</span>
-   <button onclick="deleteTask(${i})">×</button>
-  </div>
- `).join(""):"<p>Hozircha vazifa yo‘q.</p>";
- updateStats();
-}
+    E = F * L^3 / (4 * a * b^3 * lambda)
+    """
 
-function escapeHTML(s){
- return s.replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",
- '"':"&quot;","'":"&#39;"
- }[c]));
-}
+    return (
+        kuch * uzunlik**3
+        / (4 * eni * qalinlik**3 * egilish)
+    )
 
-document.getElementById("taskForm").addEventListener("submit",e=>{
- e.preventDefault();
- const input=document.getElementById("taskInput");
- if(!input.value.trim())return;
- tasks.push({text:input.value.trim(),done:false});
- input.value="";
- saveTasks();
-});
 
-function toggleTask(i){
- tasks[i].done=!tasks[i].done;
- saveTasks();
-}
+# -------------------- TAJRIBA MA'LUMOTLARI --------------------
 
-function deleteTask(i){
- tasks.splice(i,1);
- saveTasks();
-}
+def tajriba_boshlash():
 
-function saveTasks(){
- localStorage.setItem("sai_tasks",JSON.stringify(tasks));
- renderTasks();
-}
+    sarlavha("YUNG MODULINI ANIQLASH LABORATORIYASI")
 
-function flipCard(){
- flipped=!flipped;
- renderFlash();
-}
+    print("Tajriba turi: Sterjenning egilishi")
+    print("Sana:", datetime.now().strftime("%d.%m.%Y %H:%M"))
+    print()
 
-function renderFlash(){
- const item=flashcards[flashIndex];
- document.getElementById("flashFront").textContent=
- flipped?item[1]:item[0];
- document.getElementById("flashHint").textContent=
- flipped?"Javob":"Javobni ko‘rish uchun bosing";
-}
+    talaba = input("Talaba ismi: ").strip()
+    if not talaba:
+        talaba = "Noma'lum"
 
-function nextCard(){
- flashIndex=(flashIndex+1)%flashcards.length;
- flipped=false;renderFlash();
-}
+    guruh = input("Guruh raqami: ").strip()
+    if not guruh:
+        guruh = "Ko'rsatilmagan"
 
-function previousCard(){
- flashIndex=(flashIndex-1+flashcards.length)%flashcards.length;
- flipped=false;renderFlash();
-}
+    print("\n--- STERJENNING GEOMETRIK O'LCHAMLARI ---")
+    print("Barcha o'lchamlarni millimetrda kiriting.\n")
 
-function updateStats(){
- document.getElementById("testCount").textContent=history.length;
- document.getElementById("taskCount").textContent=
- tasks.filter(t=>!t.done).length;
- const avg=history.length?
- Math.round(history.reduce((s,h)=>s+h.score,0)/history.length):0;
- document.getElementById("average").textContent=avg+"%";
-}
+    eni_mm = raqam_ol("Sterjen eni a (mm): ", 0)
+    qalinlik_mm = raqam_ol("Sterjen qalinligi b (mm): ", 0)
+    uzunlik_mm = raqam_ol("Tayanchlar orasidagi masofa L (mm): ", 0)
 
-document.getElementById("search").addEventListener("input",e=>{
- renderCourses(e.target.value);
-});
+    print("\n--- O'LCHOV ASBOBI ---")
 
-const translations={
- uz:["Bilim olishning yangi usuli.","ShahriyorAI Education — universitet talabalari uchun zamonaviy ta'lim platformasi."],
- ru:["Новый способ получать знания.","ShahriyorAI Education — современная образовательная платформа для студентов."],
- en:["A new way to learn.","ShahriyorAI Education is a modern learning platform for university students."]
-};
+    n0 = raqam_ol(
+        "Shtangensirkulning boshlang'ich ko'rsatkichi n0 (mm): "
+    )
 
-document.getElementById("language").addEventListener("change",e=>{
- const t=translations[e.target.value];
- document.getElementById("heroTitle").textContent=t[0];
- document.getElementById("heroText").textContent=t[1];
-});
+    print("\n--- TAJRIBA JARAYONI ---")
+    print("Yuklar: 0.5 kg, 1 kg, 1.5 kg, 2 kg")
+    print("Har bir yuk uchun shtangensirkul ko'rsatkichini kiriting.")
+    print("Ko'rsatkichlar millimetrda bo'lishi kerak.\n")
 
-renderCourses();
-renderTasks();
-updateStats();
-renderFlash();
-</script>
-</body>
-</html>
+    yuklash = {}
+
+    # Yuklarni ketma-ket oshirish
+    print("1-BOSQICH: YUKLASH")
+
+    for massa in YUKLAR:
+        print(f"\n{massa} kg yuk qo'yildi.")
+
+        n = raqam_ol("Shtangensirkul ko'rsatkichi: ")
+        yuklash[massa] = abs(n - n0)
+
+    # Yuklarni kamaytirish
+    tushirish = {}
+
+    print("\n2-BOSQICH: YUKNI KAMAYTIRISH")
+    print("Yuklarni 2 kg dan boshlab kamaytiring.\n")
+
+    for massa in reversed(YUKLAR):
+        print(f"\n{massa} kg yuk qoldirildi.")
+
+        n = raqam_ol("Shtangensirkul ko'rsatkichi: ")
+        tushirish[massa] = abs(n - n0)
+
+    # Millimetrni metrga o'tkazish
+    a = eni_mm / 1000
+    b = qalinlik_mm / 1000
+    L = uzunlik_mm / 1000
+
+    natijalar = []
+
+    for massa in YUKLAR:
+
+        F = ogirlik_kuchi(massa)
+
+        lam1 = yuklash[massa] / 1000
+        lam2 = tushirish[massa] / 1000
+
+        lam = (lam1 + lam2) / 2
+
+        if lam <= 0:
+            raise ValueError(
+                "Egilish nol bo'lmasligi kerak. O'lchovlarni tekshiring."
+            )
+
+        E = yung_moduli(F, L, a, b, lam)
+
+        natijalar.append({
+            "massa": massa,
+            "kuch": F,
+            "yuklash": lam1,
+            "tushirish": lam2,
+            "egilish": lam,
+            "E": E
+        })
+
+    # Eng kichik kvadratlar usuli:
+    # Egilish = k * Kuch
+    # E = L^3 / (4*a*b^3*k)
+
+    k = sum(
+        r["kuch"] * r["egilish"] for r in natijalar
+    ) / sum(
+        r["kuch"]**2 for r in natijalar
+    )
+
+    E_reg = L**3 / (4 * a * b**3 * k)
+
+    # Individual qiymatlarning statistik tahlili
+    E_values = [r["E"] for r in natijalar]
+    E_average = mean(E_values)
+
+    if len(E_values) > 1:
+        sigma_E = stdev(E_values)
+        variation = sigma_E / E_average * 100
+    else:
+        sigma_E = 0
+        variation = 0
+
+    return {
+        "talaba": talaba,
+        "guruh": guruh,
+        "sana": datetime.now().strftime("%d.%m.%Y %H:%M"),
+        "eni": eni_mm,
+        "qalinlik": qalinlik_mm,
+        "uzunlik": uzunlik_mm,
+        "n0": n0,
+        "natijalar": natijalar,
+        "E_average": E_average,
+        "E_reg": E_reg,
+        "sigma_E": sigma_E,
+        "variation": variation,
+        "k": k
+    }
+
+
+# -------------------- NATIJALAR JADVALI --------------------
+
+def jadval_chiqar(data):
+
+    sarlavha("EKSPERIMENTAL NATIJALAR")
+
+    print(
+        f"{'Massa':<10}"
+        f"{'Kuch(N)':<12}"
+        f"{'Yuklash':<12}"
+        f"{'Tushirish':<12}"
+        f"{'O'rtacha':<12}"
+        f"{'E (GPa)':<12}"
+    )
+
+    chiziq()
+
+    for r in data["natijalar"]:
+
+        print(
+            f"{r['massa']:<10.2f}"
+            f"{r['kuch']:<12.3f}"
+            f"{r['yuklash'] * 1000:<12.3f}"
+            f"{r['tushirish'] * 1000:<12.3f}"
+            f"{r['egilish'] * 1000:<12.3f}"
+            f"{r['E'] / 1e9:<12.4f}"
+        )
+
+    chiziq()
+
+
+# -------------------- TAHLIL --------------------
+
+def tahlil(data):
+
+    sarlavha("FIZIK TAHLIL VA XULOSA")
+
+    print(f"Talaba: {data['talaba']}")
+    print(f"Guruh: {data['guruh']}")
+    print(f"Sterjen eni: {data['eni']} mm")
+    print(f"Sterjen qalinligi: {data['qalinlik']} mm")
+    print(f"Sterjen uzunligi: {data['uzunlik']} mm")
+
+    print("\n--- HISOBLASH NATIJALARI ---")
+
+    print(
+        f"O'rtacha Yung moduli: "
+        f"{data['E_average'] / 1e9:.4f} GPa"
+    )
+
+    print(
+        f"Regressiya bo'yicha Yung moduli: "
+        f"{data['E_reg'] / 1e9:.4f} GPa"
+    )
+
+    print(
+        f"Standart og'ish: "
+        f"{data['sigma_E'] / 1e9:.4f} GPa"
+    )
+
+    print(
+        f"O'zgaruvchanlik koeffitsiyenti: "
+        f"{data['variation']:.2f} %"
+    )
+
+    print("\n--- GUK QONUNI TAHLILI ---")
+
+    print(
+        "Egilish va kuch orasidagi bog'lanish "
+        "chiziqli model orqali baholandi."
+    )
+
+    print(f"Egilish/kuch koeffitsiyenti: {data['k']:.8e} m/N")
+
+    if data["variation"] < 10:
+        print("Natijalar bir-biriga nisbatan yaqin.")
+    elif data["variation"] < 25:
+        print("Natijalarda sezilarli tarqalish mavjud.")
+    else:
+        print("O'lchovlarni va sterjen holatini qayta tekshirish kerak.")
+
+    print("\nXULOSA:")
+    print(
+        "Tajriba davomida yog'och sterjenning egilishi "
+        "turli yuklar ta'sirida o'rganildi."
+    )
+
+    print(
+        "Yuklash va yukni kamaytirish natijalari asosida "
+        "o'rtacha egilish hamda Yung moduli hisoblandi."
+    )
+
+    print(
+        "Olingan natijalar materialning elastiklik "
+        "xususiyatlarini baholash imkonini beradi."
+    )
+
+
+# -------------------- CSV HISOBOT --------------------
+
+def csv_saqlash(data):
+
+    fayl = "yung_moduli_natijalari.csv"
+
+    with open(fayl, "w", newline="", encoding="utf-8-sig") as f:
+
+        writer = csv.writer(f, delimiter=";")
+
+        writer.writerow([
+            "Massa (kg)",
+            "Kuch (N)",
+            "Yuklash (mm)",
+            "Tushirish (mm)",
+            "O'rtacha egilish (mm)",
+            "Yung moduli (GPa)"
+        ])
+
+        for r in data["natijalar"]:
+
+            writer.writerow([
+                r["massa"],
+                r["kuch"],
+                r["yuklash"] * 1000,
+                r["tushirish"] * 1000,
+                r["egilish"] * 1000,
+                r["E"] / 1e9
+            ])
+
+    print(f"\nHisobot saqlandi: {os.path.abspath(fayl)}")
+
+
+# -------------------- GRAFIK --------------------
+
+def grafik_chiz(data):
+
+    try:
+        import matplotlib.pyplot as plt
+
+    except ImportError:
+        print("\nGrafik uchun matplotlib kerak.")
+        print("O'rnatish: pip install matplotlib")
+        return
+
+    kuchlar = [r["kuch"] for r in data["natijalar"]]
+    egilishlar = [r["egilish"] * 1000 for r in data["natijalar"]]
+
+    k = data["k"] * 1000
+
+    x_line = [0, max(kuchlar) * 1.1]
+    y_line = [k * x for x in x_line]
+
+    plt.figure(figsize=(10, 6))
+
+    plt.scatter(
+        kuchlar,
+        egilishlar,
+        label="Tajriba natijalari",
+        s=80
+    )
+
+    plt.plot(
+        x_line,
+        y_line,
+        label="Chiziqli model",
+        linestyle="--"
+    )
+
+    plt.title("Yuk kuchi va sterjen egilishi")
+    plt.xlabel("Kuch (N)")
+    plt.ylabel("Egilish (mm)")
+    plt.grid(True)
+    plt.legend()
+
+    plt.tight_layout()
+    plt.savefig("yung_moduli_grafik.png", dpi=300)
+
+    print("Grafik yung_moduli_grafik.png nomi bilan saqlandi.")
+
+    plt.show()
+
+
+# -------------------- NAZARIY HISOBLASH --------------------
+
+def nazariy_qism():
+
+    sarlavha("NAZARIY FORMULALAR")
+
+    print("1. Og'irlik kuchi:")
+    print("   F = m * g")
+
+    print("\n2. Nisbiy deformatsiya:")
+    print("   epsilon = delta_l / l")
+
+    print("\n3. Mexanik kuchlanish:")
+    print("   sigma = F / S")
+
+    print("\n4. Yung moduli:")
+    print("   E = sigma / epsilon")
+
+    print("\n5. Egilish orqali Yung moduli:")
+    print("   E = F * L^3 / (4 * a * b^3 * lambda)")
+
+    print("\n6. Guk qonuni:")
+    print("   sigma = E * epsilon")
+
+    print("\nBarcha hisoblashlar SI birliklar sistemasida bajariladi.")
+
+
+# -------------------- ASOSIY MENYU --------------------
+
+def main():
+
+    natija = None
+
+    while True:
+
+        sarlavha("YUNG MODULI - VIRTUAL LABORATORIYA")
+
+        print("1. Yangi laboratoriya tajribasini boshlash")
+        print("2. Oxirgi tajriba natijalarini ko'rish")
+        print("3. Fizik formulalar")
+        print("4. Grafik chizish")
+        print("5. CSV hisobotni saqlash")
+        print("6. Tajriba tahlili va xulosa")
+        print("0. Dasturdan chiqish")
+
+        tanlov = input("\nBuyruqni tanlang: ").strip()
+
+        try:
+
+            if tanlov == "1":
+
+                natija = tajriba_boshlash()
+
+                jadval_chiqar(natija)
+                tahlil(natija)
+
+            elif tanlov == "2":
+
+                if natija:
+                    jadval_chiqar(natija)
+                else:
+                    print("Hozircha tajriba bajarilmagan.")
+
+            elif tanlov == "3":
+
+                nazariy_qism()
+
+            elif tanlov == "4":
+
+                if natija:
+                    grafik_chiz(natija)
+                else:
+                    print("Avval tajriba o'tkazing.")
+
+            elif tanlov == "5":
+
+                if natija:
+                    csv_saqlash(natija)
+                else:
+                    print("Avval tajriba o'tkazing.")
+
+            elif tanlov == "6":
+
+                if natija:
+                    tahlil(natija)
+                else:
+                    print("Avval tajriba o'tkazing.")
+
+            elif tanlov == "0":
+
+                print("\nLaboratoriya dasturi yakunlandi.")
+                print("E'tiboringiz uchun rahmat!")
+                break
+
+            else:
+
+                print("Noto'g'ri buyruq. Qayta urinib ko'ring.")
+
+        except ValueError as xato:
+
+            print("\nTajriba xatosi:", xato)
+
+        input("\nDavom etish uchun ENTER bosing...")
+
+
+if __name__ == "__main__":
+    main()
