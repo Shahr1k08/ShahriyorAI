@@ -1,497 +1,753 @@
 
-# ============================================================
-# YUNG MODULI - VIRTUAL FIZIK LABORATORIYA
-# Fan: Tibbiy va biologik fizika
-# Mavzu: Qattiq jismlar va biologik to'qimalarning Yung moduli
-# Muallif: Shaxriyor Axmatov
-# ============================================================
-
-import math
+import tkinter as tk
+from tkinter import ttk, messagebox, filedialog, simpledialog
 import csv
-import os
+import math
 from datetime import datetime
 from statistics import mean, stdev
 
-# -------------------- SOZLAMALAR --------------------
+# =====================================================
+# YUNG MODULI - VIRTUAL FIZIK LABORATORIYA
+# Tibbiy va biologik fizika
+# =====================================================
 
 G = 9.81
-YUKLAR = [0.5, 1.0, 1.5, 2.0]
 
-# -------------------- DIZAYN --------------------
 
-def chiziq():
-    print("=" * 76)
-
-
-def sarlavha(matn):
-    chiziq()
-    print(matn.center(76))
-    chiziq()
-
-
-def raqam_ol(matn, minimum=None):
-    while True:
-        try:
-            qiymat = float(input(matn))
-
-            if not math.isfinite(qiymat):
-                print("Xatolik: chekli son kiriting!")
-                continue
-
-            if minimum is not None and qiymat <= minimum:
-                print(f"Qiymat {minimum} dan katta bo'lishi kerak!")
-                continue
-
-            return qiymat
-
-        except ValueError:
-            print("Iltimos, son kiriting!")
-
-
-# -------------------- FIZIK FORMULALAR --------------------
-
-def ogirlik_kuchi(massa):
-    return massa * G
-
-
-def nisbiy_deformatsiya(delta_l, uzunlik):
-    return delta_l / uzunlik
-
-
-def mexanik_kuchlanish(kuch, yuza):
-    return kuch / yuza
-
-
-def yung_moduli(kuch, uzunlik, eni, qalinlik, egilish):
-    """
-    Markaziy yuklangan, ikki tayanchli to'g'ri
-    to'rtburchak kesimli sterjen uchun:
-
-    E = F * L^3 / (4 * a * b^3 * lambda)
-    """
-
-    return (
-        kuch * uzunlik**3
-        / (4 * eni * qalinlik**3 * egilish)
-    )
-
-
-# -------------------- TAJRIBA MA'LUMOTLARI --------------------
-
-def tajriba_boshlash():
-
-    sarlavha("YUNG MODULINI ANIQLASH LABORATORIYASI")
-
-    print("Tajriba turi: Sterjenning egilishi")
-    print("Sana:", datetime.now().strftime("%d.%m.%Y %H:%M"))
-    print()
-
-    talaba = input("Talaba ismi: ").strip()
-    if not talaba:
-        talaba = "Noma'lum"
-
-    guruh = input("Guruh raqami: ").strip()
-    if not guruh:
-        guruh = "Ko'rsatilmagan"
-
-    print("\n--- STERJENNING GEOMETRIK O'LCHAMLARI ---")
-    print("Barcha o'lchamlarni millimetrda kiriting.\n")
-
-    eni_mm = raqam_ol("Sterjen eni a (mm): ", 0)
-    qalinlik_mm = raqam_ol("Sterjen qalinligi b (mm): ", 0)
-    uzunlik_mm = raqam_ol("Tayanchlar orasidagi masofa L (mm): ", 0)
-
-    print("\n--- O'LCHOV ASBOBI ---")
-
-    n0 = raqam_ol(
-        "Shtangensirkulning boshlang'ich ko'rsatkichi n0 (mm): "
-    )
-
-    print("\n--- TAJRIBA JARAYONI ---")
-    print("Yuklar: 0.5 kg, 1 kg, 1.5 kg, 2 kg")
-    print("Har bir yuk uchun shtangensirkul ko'rsatkichini kiriting.")
-    print("Ko'rsatkichlar millimetrda bo'lishi kerak.\n")
-
-    yuklash = {}
-
-    # Yuklarni ketma-ket oshirish
-    print("1-BOSQICH: YUKLASH")
-
-    for massa in YUKLAR:
-        print(f"\n{massa} kg yuk qo'yildi.")
-
-        n = raqam_ol("Shtangensirkul ko'rsatkichi: ")
-        yuklash[massa] = abs(n - n0)
-
-    # Yuklarni kamaytirish
-    tushirish = {}
-
-    print("\n2-BOSQICH: YUKNI KAMAYTIRISH")
-    print("Yuklarni 2 kg dan boshlab kamaytiring.\n")
-
-    for massa in reversed(YUKLAR):
-        print(f"\n{massa} kg yuk qoldirildi.")
-
-        n = raqam_ol("Shtangensirkul ko'rsatkichi: ")
-        tushirish[massa] = abs(n - n0)
-
-    # Millimetrni metrga o'tkazish
-    a = eni_mm / 1000
-    b = qalinlik_mm / 1000
-    L = uzunlik_mm / 1000
-
-    natijalar = []
-
-    for massa in YUKLAR:
-
-        F = ogirlik_kuchi(massa)
-
-        lam1 = yuklash[massa] / 1000
-        lam2 = tushirish[massa] / 1000
-
-        lam = (lam1 + lam2) / 2
-
-        if lam <= 0:
-            raise ValueError(
-                "Egilish nol bo'lmasligi kerak. O'lchovlarni tekshiring."
-            )
-
-        E = yung_moduli(F, L, a, b, lam)
-
-        natijalar.append({
-            "massa": massa,
-            "kuch": F,
-            "yuklash": lam1,
-            "tushirish": lam2,
-            "egilish": lam,
-            "E": E
-        })
-
-    # Eng kichik kvadratlar usuli:
-    # Egilish = k * Kuch
-    # E = L^3 / (4*a*b^3*k)
-
-    k = sum(
-        r["kuch"] * r["egilish"] for r in natijalar
-    ) / sum(
-        r["kuch"]**2 for r in natijalar
-    )
-
-    E_reg = L**3 / (4 * a * b**3 * k)
-
-    # Individual qiymatlarning statistik tahlili
-    E_values = [r["E"] for r in natijalar]
-    E_average = mean(E_values)
-
-    if len(E_values) > 1:
-        sigma_E = stdev(E_values)
-        variation = sigma_E / E_average * 100
-    else:
-        sigma_E = 0
-        variation = 0
-
-    return {
-        "talaba": talaba,
-        "guruh": guruh,
-        "sana": datetime.now().strftime("%d.%m.%Y %H:%M"),
-        "eni": eni_mm,
-        "qalinlik": qalinlik_mm,
-        "uzunlik": uzunlik_mm,
-        "n0": n0,
-        "natijalar": natijalar,
-        "E_average": E_average,
-        "E_reg": E_reg,
-        "sigma_E": sigma_E,
-        "variation": variation,
-        "k": k
-    }
-
-
-# -------------------- NATIJALAR JADVALI --------------------
-
-def jadval_chiqar(data):
-
-    sarlavha("EKSPERIMENTAL NATIJALAR")
-
-    print(
-        f"{'Massa':<10}"
-        f"{'Kuch(N)':<12}"
-        f"{'Yuklash':<12}"
-        f"{'Tushirish':<12}"
-        f"{'O'rtacha':<12}"
-        f"{'E (GPa)':<12}"
-    )
-
-    chiziq()
-
-    for r in data["natijalar"]:
-
-        print(
-            f"{r['massa']:<10.2f}"
-            f"{r['kuch']:<12.3f}"
-            f"{r['yuklash'] * 1000:<12.3f}"
-            f"{r['tushirish'] * 1000:<12.3f}"
-            f"{r['egilish'] * 1000:<12.3f}"
-            f"{r['E'] / 1e9:<12.4f}"
+class YungLaboratory:
+
+    def __init__(self, root):
+        self.root = root
+        self.root.title("YUNG MODULI | VIRTUAL LABORATORY")
+        self.root.geometry("1250x820")
+        self.root.minsize(1050, 700)
+        self.root.configure(bg="#101827")
+
+        self.results = []
+        self.mass = 0.5
+        self.animation_value = 0
+        self.animation_running = False
+
+        self.create_interface()
+        self.draw_lab()
+
+    # =================================================
+    # INTERFEYS
+    # =================================================
+
+    def create_interface(self):
+
+        header = tk.Frame(
+            self.root,
+            bg="#17243a",
+            height=75
+        )
+        header.pack(fill="x")
+        header.pack_propagate(False)
+
+        tk.Label(
+            header,
+            text="YUNG MODULI",
+            font=("Arial", 24, "bold"),
+            fg="#55c8ff",
+            bg="#17243a"
+        ).pack(side="left", padx=25, pady=15)
+
+        tk.Label(
+            header,
+            text="VIRTUAL PHYSICS LABORATORY",
+            font=("Arial", 11, "bold"),
+            fg="white",
+            bg="#17243a"
+        ).pack(side="right", padx=25)
+
+        main = tk.Frame(self.root, bg="#101827")
+        main.pack(fill="both", expand=True, padx=12, pady=12)
+
+        left = tk.Frame(
+            main,
+            bg="#17243a",
+            width=360
+        )
+        left.pack(side="left", fill="y", padx=7)
+        left.pack_propagate(False)
+
+        right = tk.Frame(
+            main,
+            bg="#17243a"
+        )
+        right.pack(
+            side="right",
+            fill="both",
+            expand=True,
+            padx=7
         )
 
-    chiziq()
+        self.create_left_panel(left)
+        self.create_right_panel(right)
 
+    def section(self, parent, title):
 
-# -------------------- TAHLIL --------------------
+        tk.Label(
+            parent,
+            text=title,
+            bg="#17243a",
+            fg="#55c8ff",
+            font=("Arial", 12, "bold")
+        ).pack(anchor="w", padx=18, pady=12)
 
-def tahlil(data):
+    def create_left_panel(self, parent):
 
-    sarlavha("FIZIK TAHLIL VA XULOSA")
+        self.section(parent, "LABORATORIYA PARAMETRLARI")
 
-    print(f"Talaba: {data['talaba']}")
-    print(f"Guruh: {data['guruh']}")
-    print(f"Sterjen eni: {data['eni']} mm")
-    print(f"Sterjen qalinligi: {data['qalinlik']} mm")
-    print(f"Sterjen uzunligi: {data['uzunlik']} mm")
+        self.entries = {}
 
-    print("\n--- HISOBLASH NATIJALARI ---")
+        fields = [
+            ("Sterjen eni a (mm)", "10"),
+            ("Sterjen qalinligi b (mm)", "10"),
+            ("Tayanchlar oralig'i L (mm)", "500"),
+            ("Boshlang'ich ko'rsatkich n0 (mm)", "0")
+        ]
 
-    print(
-        f"O'rtacha Yung moduli: "
-        f"{data['E_average'] / 1e9:.4f} GPa"
-    )
+        for label, default in fields:
+            self.add_input(parent, label, default)
 
-    print(
-        f"Regressiya bo'yicha Yung moduli: "
-        f"{data['E_reg'] / 1e9:.4f} GPa"
-    )
+        self.section(parent, "TAJRIBA YUKI")
 
-    print(
-        f"Standart og'ish: "
-        f"{data['sigma_E'] / 1e9:.4f} GPa"
-    )
+        self.mass_var = tk.DoubleVar(value=0.5)
 
-    print(
-        f"O'zgaruvchanlik koeffitsiyenti: "
-        f"{data['variation']:.2f} %"
-    )
+        self.mass_scale = tk.Scale(
+            parent,
+            from_=0.5,
+            to=2.0,
+            resolution=0.5,
+            orient="horizontal",
+            variable=self.mass_var,
+            bg="#17243a",
+            fg="white",
+            troughcolor="#55c8ff",
+            highlightthickness=0,
+            command=self.update_mass
+        )
+        self.mass_scale.pack(fill="x", padx=20)
 
-    print("\n--- GUK QONUNI TAHLILI ---")
+        self.mass_label = tk.Label(
+            parent,
+            text="0.5 kg",
+            bg="#17243a",
+            fg="#55c8ff",
+            font=("Arial", 18, "bold")
+        )
+        self.mass_label.pack()
 
-    print(
-        "Egilish va kuch orasidagi bog'lanish "
-        "chiziqli model orqali baholandi."
-    )
+        self.add_button(
+            parent, "YUKNI QO'YISH",
+            self.animate, "#087eaa"
+        )
 
-    print(f"Egilish/kuch koeffitsiyenti: {data['k']:.8e} m/N")
+        self.add_button(
+            parent, "NATIJANI HISOBLASH",
+            self.calculate, "#16865b"
+        )
 
-    if data["variation"] < 10:
-        print("Natijalar bir-biriga nisbatan yaqin.")
-    elif data["variation"] < 25:
-        print("Natijalarda sezilarli tarqalish mavjud.")
-    else:
-        print("O'lchovlarni va sterjen holatini qayta tekshirish kerak.")
+        self.add_button(
+            parent, "GRAFIKNI KO'RISH",
+            self.show_graph, "#6652a3"
+        )
 
-    print("\nXULOSA:")
-    print(
-        "Tajriba davomida yog'och sterjenning egilishi "
-        "turli yuklar ta'sirida o'rganildi."
-    )
+        self.add_button(
+            parent, "CSV HISOBOT",
+            self.export_csv, "#9b6330"
+        )
 
-    print(
-        "Yuklash va yukni kamaytirish natijalari asosida "
-        "o'rtacha egilish hamda Yung moduli hisoblandi."
-    )
+        self.add_button(
+            parent, "YANGI TAJRIBA",
+            self.reset, "#a33d4c"
+        )
 
-    print(
-        "Olingan natijalar materialning elastiklik "
-        "xususiyatlarini baholash imkonini beradi."
-    )
+        self.section(parent, "LABORATORIYA MA'LUMOTI")
 
+        tk.Label(
+            parent,
+            text=(
+                "Formula:\n"
+                "E = F × L³ / (4 × a × b³ × λ)\n\n"
+                "F = m × g\n"
+                "g = 9.81 m/s²\n\n"
+                "O'lchov birligi: Pa"
+            ),
+            bg="#17243a",
+            fg="white",
+            justify="left",
+            font=("Arial", 11)
+        ).pack(anchor="w", padx=20, pady=5)
 
-# -------------------- CSV HISOBOT --------------------
+    def create_right_panel(self, parent):
 
-def csv_saqlash(data):
+        self.section(
+            parent,
+            "VIRTUAL LABORATORIYA QURILMASI"
+        )
 
-    fayl = "yung_moduli_natijalari.csv"
+        self.canvas = tk.Canvas(
+            parent,
+            bg="#0b1423",
+            height=350,
+            highlightthickness=0
+        )
+        self.canvas.pack(fill="x", padx=15, pady=10)
 
-    with open(fayl, "w", newline="", encoding="utf-8-sig") as f:
+        self.section(parent, "TAJRIBA NATIJALARI")
 
-        writer = csv.writer(f, delimiter=";")
+        columns = (
+            "mass",
+            "force",
+            "deflection",
+            "young"
+        )
 
-        writer.writerow([
-            "Massa (kg)",
-            "Kuch (N)",
-            "Yuklash (mm)",
-            "Tushirish (mm)",
-            "O'rtacha egilish (mm)",
-            "Yung moduli (GPa)"
-        ])
+        self.table = ttk.Treeview(
+            parent,
+            columns=columns,
+            show="headings",
+            height=9
+        )
 
-        for r in data["natijalar"]:
+        headers = [
+            ("mass", "Massa (kg)"),
+            ("force", "Kuch (N)"),
+            ("deflection", "Egilish (mm)"),
+            ("young", "Yung moduli (GPa)")
+        ]
 
-            writer.writerow([
-                r["massa"],
-                r["kuch"],
-                r["yuklash"] * 1000,
-                r["tushirish"] * 1000,
-                r["egilish"] * 1000,
-                r["E"] / 1e9
+        for key, title in headers:
+            self.table.heading(key, text=title)
+            self.table.column(
+                key,
+                width=140,
+                anchor="center"
+            )
+
+        self.table.pack(
+            fill="x",
+            padx=15,
+            pady=10
+        )
+
+        self.status = tk.Label(
+            parent,
+            text="Tajriba boshlanishini kutmoqda...",
+            bg="#17243a",
+            fg="#55c8ff",
+            font=("Arial", 12, "bold")
+        )
+        self.status.pack(pady=10)
+
+        self.summary = tk.Label(
+            parent,
+            text="Tajribalar soni: 0",
+            bg="#17243a",
+            fg="white",
+            font=("Arial", 11)
+        )
+        self.summary.pack(pady=5)
+
+        style = ttk.Style()
+        style.theme_use("clam")
+
+        style.configure(
+            "Treeview",
+            background="#1e2d43",
+            foreground="white",
+            fieldbackground="#1e2d43",
+            rowheight=32,
+            font=("Arial", 10)
+        )
+
+        style.configure(
+            "Treeview.Heading",
+            background="#087eaa",
+            foreground="white",
+            font=("Arial", 10, "bold")
+        )
+
+    # =================================================
+    # KIRITISH MAYDONLARI
+    # =================================================
+
+    def add_input(self, parent, label, default):
+
+        frame = tk.Frame(parent, bg="#17243a")
+        frame.pack(fill="x", padx=20, pady=5)
+
+        tk.Label(
+            frame,
+            text=label,
+            bg="#17243a",
+            fg="white",
+            font=("Arial", 10)
+        ).pack(anchor="w")
+
+        entry = tk.Entry(
+            frame,
+            bg="#263951",
+            fg="white",
+            insertbackground="white",
+            relief="flat",
+            font=("Arial", 11)
+        )
+
+        entry.insert(0, default)
+        entry.pack(fill="x", ipady=7, pady=4)
+
+        self.entries[label] = entry
+
+    def add_button(self, parent, text, command, color):
+
+        tk.Button(
+            parent,
+            text=text,
+            command=command,
+            bg=color,
+            fg="white",
+            activebackground="#55c8ff",
+            activeforeground="white",
+            relief="flat",
+            font=("Arial", 10, "bold"),
+            cursor="hand2"
+        ).pack(
+            fill="x",
+            padx=20,
+            pady=4,
+            ipady=8
+        )
+
+    # =================================================
+    # PARAMETRLARNI TEKSHIRISH
+    # =================================================
+
+    def get_parameters(self):
+
+        values = {}
+
+        for label, entry in self.entries.items():
+
+            try:
+                value = float(entry.get())
+
+                if not math.isfinite(value):
+                    raise ValueError()
+
+                if (
+                    label != "Boshlang'ich ko'rsatkich n0 (mm)"
+                    and value <= 0
+                ):
+                    raise ValueError()
+
+                values[label] = value
+
+            except ValueError:
+                raise ValueError(
+                    f"'{label}' maydoniga to'g'ri musbat son kiriting."
+                )
+
+        return values
+
+    # =================================================
+    # YUK VA ANIMATSIYA
+    # =================================================
+
+    def update_mass(self, value):
+
+        self.mass = float(value)
+
+        self.mass_label.config(
+            text=f"{self.mass:.1f} kg"
+        )
+
+        self.draw_lab()
+
+    def draw_lab(self, deflection=0):
+
+        self.canvas.delete("all")
+
+        c = self.canvas
+
+        # Tayanchlar
+        c.create_polygon(
+            110, 245, 145, 245, 127, 210,
+            fill="#8ca3b8"
+        )
+
+        c.create_polygon(
+            520, 245, 555, 245, 537, 210,
+            fill="#8ca3b8"
+        )
+
+        # Sterjenning egilgan shakli
+        points = []
+
+        for x in range(145, 521, 5):
+
+            ratio = (x - 145) / 375
+
+            bend = (
+                4 * ratio * (1 - ratio)
+                * deflection
+            )
+
+            points.extend([
+                x,
+                210 + bend
             ])
 
-    print(f"\nHisobot saqlandi: {os.path.abspath(fayl)}")
+        c.create_line(
+            *points,
+            fill="#55c8ff",
+            width=9,
+            smooth=True
+        )
 
+        center = 332
+        bottom = 210 + deflection
 
-# -------------------- GRAFIK --------------------
+        # Yuk osiladigan ip
+        c.create_line(
+            center, bottom,
+            center, bottom + 35,
+            fill="white",
+            width=3
+        )
 
-def grafik_chiz(data):
+        # Yuk
+        c.create_rectangle(
+            center - 35,
+            bottom + 35,
+            center + 35,
+            bottom + 90,
+            fill="#e29a37",
+            outline="white",
+            width=2
+        )
 
-    try:
-        import matplotlib.pyplot as plt
+        c.create_text(
+            center,
+            bottom + 62,
+            text=f"{self.mass:.1f} kg",
+            fill="white",
+            font=("Arial", 12, "bold")
+        )
 
-    except ImportError:
-        print("\nGrafik uchun matplotlib kerak.")
-        print("O'rnatish: pip install matplotlib")
-        return
+        c.create_text(
+            332, 285,
+            text="TAYANCHLAR ORALIG'I",
+            fill="#55c8ff",
+            font=("Arial", 11, "bold")
+        )
 
-    kuchlar = [r["kuch"] for r in data["natijalar"]]
-    egilishlar = [r["egilish"] * 1000 for r in data["natijalar"]]
+        c.create_line(
+            145, 300, 520, 300,
+            fill="#55c8ff",
+            arrow="both"
+        )
 
-    k = data["k"] * 1000
+        c.create_text(
+            332, 330,
+            text="Yog'och sterjenning egilish tajribasi",
+            fill="white",
+            font=("Arial", 11)
+        )
 
-    x_line = [0, max(kuchlar) * 1.1]
-    y_line = [k * x for x in x_line]
+    def animate(self):
 
-    plt.figure(figsize=(10, 6))
+        if self.animation_running:
+            return
 
-    plt.scatter(
-        kuchlar,
-        egilishlar,
-        label="Tajriba natijalari",
-        s=80
-    )
+        self.animation_running = True
+        self.animation_value = 0
+        self.animate_step()
 
-    plt.plot(
-        x_line,
-        y_line,
-        label="Chiziqli model",
-        linestyle="--"
-    )
+    def animate_step(self):
 
-    plt.title("Yuk kuchi va sterjen egilishi")
-    plt.xlabel("Kuch (N)")
-    plt.ylabel("Egilish (mm)")
-    plt.grid(True)
-    plt.legend()
+        if self.animation_value > 22:
 
-    plt.tight_layout()
-    plt.savefig("yung_moduli_grafik.png", dpi=300)
+            self.animation_running = False
+            return
 
-    print("Grafik yung_moduli_grafik.png nomi bilan saqlandi.")
+        self.draw_lab(self.animation_value)
 
-    plt.show()
+        self.animation_value += 1
 
+        self.root.after(
+            35,
+            self.animate_step
+        )
 
-# -------------------- NAZARIY HISOBLASH --------------------
+    # =================================================
+    # YUNG MODULINI HISOBLASH
+    # =================================================
 
-def nazariy_qism():
-
-    sarlavha("NAZARIY FORMULALAR")
-
-    print("1. Og'irlik kuchi:")
-    print("   F = m * g")
-
-    print("\n2. Nisbiy deformatsiya:")
-    print("   epsilon = delta_l / l")
-
-    print("\n3. Mexanik kuchlanish:")
-    print("   sigma = F / S")
-
-    print("\n4. Yung moduli:")
-    print("   E = sigma / epsilon")
-
-    print("\n5. Egilish orqali Yung moduli:")
-    print("   E = F * L^3 / (4 * a * b^3 * lambda)")
-
-    print("\n6. Guk qonuni:")
-    print("   sigma = E * epsilon")
-
-    print("\nBarcha hisoblashlar SI birliklar sistemasida bajariladi.")
-
-
-# -------------------- ASOSIY MENYU --------------------
-
-def main():
-
-    natija = None
-
-    while True:
-
-        sarlavha("YUNG MODULI - VIRTUAL LABORATORIYA")
-
-        print("1. Yangi laboratoriya tajribasini boshlash")
-        print("2. Oxirgi tajriba natijalarini ko'rish")
-        print("3. Fizik formulalar")
-        print("4. Grafik chizish")
-        print("5. CSV hisobotni saqlash")
-        print("6. Tajriba tahlili va xulosa")
-        print("0. Dasturdan chiqish")
-
-        tanlov = input("\nBuyruqni tanlang: ").strip()
+    def calculate(self):
 
         try:
 
-            if tanlov == "1":
+            p = self.get_parameters()
 
-                natija = tajriba_boshlash()
+            lam = simpledialog.askfloat(
+                "Shtangensirkul",
+                "Yuk ostidagi ko'rsatkichni kiriting (mm):",
+                parent=self.root
+            )
 
-                jadval_chiqar(natija)
-                tahlil(natija)
+            if lam is None:
+                return
 
-            elif tanlov == "2":
+            if not math.isfinite(lam):
+                raise ValueError("Noto'g'ri o'lchov.")
 
-                if natija:
-                    jadval_chiqar(natija)
-                else:
-                    print("Hozircha tajriba bajarilmagan.")
+            n0 = p[
+                "Boshlang'ich ko'rsatkich n0 (mm)"
+            ]
 
-            elif tanlov == "3":
+            delta = abs(lam - n0)
 
-                nazariy_qism()
+            if delta <= 0:
+                raise ValueError(
+                    "Egilish nol bo'lmasligi kerak."
+                )
 
-            elif tanlov == "4":
+            # SI birliklariga o'tkazish
+            a = p["Sterjen eni a (mm)"] / 1000
+            b = p["Sterjen qalinligi b (mm)"] / 1000
+            L = p["Tayanchlar oralig'i L (mm)"] / 1000
 
-                if natija:
-                    grafik_chiz(natija)
-                else:
-                    print("Avval tajriba o'tkazing.")
+            deformation = delta / 1000
 
-            elif tanlov == "5":
+            # Og'irlik kuchi
+            force = self.mass * G
 
-                if natija:
-                    csv_saqlash(natija)
-                else:
-                    print("Avval tajriba o'tkazing.")
+            # Yung moduli
+            E = (
+                force * L**3
+                / (
+                    4 * a * b**3
+                    * deformation
+                )
+            )
 
-            elif tanlov == "6":
+            E_GPa = E / 1e9
 
-                if natija:
-                    tahlil(natija)
-                else:
-                    print("Avval tajriba o'tkazing.")
+            result = {
+                "date": datetime.now().strftime(
+                    "%d.%m.%Y %H:%M"
+                ),
+                "mass": self.mass,
+                "force": force,
+                "deflection": delta,
+                "young": E_GPa,
+                "young_pa": E
+            }
 
-            elif tanlov == "0":
+            self.results.append(result)
 
-                print("\nLaboratoriya dasturi yakunlandi.")
-                print("E'tiboringiz uchun rahmat!")
-                break
+            self.table.insert(
+                "",
+                "end",
+                values=(
+                    f"{self.mass:.2f}",
+                    f"{force:.3f}",
+                    f"{delta:.4f}",
+                    f"{E_GPa:.6f}"
+                )
+            )
 
-            else:
+            self.status.config(
+                text=f"Yung moduli: {E_GPa:.6f} GPa"
+            )
 
-                print("Noto'g'ri buyruq. Qayta urinib ko'ring.")
+            self.summary.config(
+                text=f"Tajribalar soni: {len(self.results)}"
+            )
 
-        except ValueError as xato:
+            self.draw_lab(
+                min(delta * 10, 22)
+            )
 
-            print("\nTajriba xatosi:", xato)
+            messagebox.showinfo(
+                "Hisoblash natijasi",
+                f"Massa: {self.mass} kg\n"
+                f"Kuch: {force:.3f} N\n"
+                f"Egilish: {delta:.4f} mm\n"
+                f"Yung moduli: {E_GPa:.6f} GPa"
+            )
 
-        input("\nDavom etish uchun ENTER bosing...")
+        except ValueError as error:
+
+            messagebox.showerror(
+                "Kiritish xatosi",
+                str(error)
+            )
+
+    # =================================================
+    # GRAFIK
+    # =================================================
+
+    def show_graph(self):
+
+        if len(self.results) < 2:
+
+            messagebox.showwarning(
+                "Diqqat",
+                "Grafik uchun kamida 2 ta tajriba kerak."
+            )
+            return
+
+        try:
+            import matplotlib.pyplot as plt
+
+        except ImportError:
+
+            messagebox.showerror(
+                "Kutubxona topilmadi",
+                "Terminalda quyidagini bajaring:\npip install matplotlib"
+            )
+            return
+
+        forces = [
+            r["force"] for r in self.results
+        ]
+
+        deflections = [
+            r["deflection"] for r in self.results
+        ]
+
+        plt.figure(figsize=(9, 6))
+
+        plt.plot(
+            forces,
+            deflections,
+            marker="o",
+            linewidth=2,
+            label="Tajriba natijalari"
+        )
+
+        plt.title(
+            "Kuch va egilish orasidagi bog'lanish"
+        )
+
+        plt.xlabel("Kuch (N)")
+        plt.ylabel("Egilish (mm)")
+
+        plt.grid(True)
+        plt.legend()
+        plt.tight_layout()
+
+        plt.savefig(
+            "yung_moduli_grafik.png",
+            dpi=300
+        )
+
+        plt.show()
+
+    # =================================================
+    # CSV HISOBOT
+    # =================================================
+
+    def export_csv(self):
+
+        if not self.results:
+
+            messagebox.showwarning(
+                "Diqqat",
+                "Avval tajriba o'tkazing."
+            )
+            return
+
+        filename = filedialog.asksaveasfilename(
+            defaultextension=".csv",
+            filetypes=[
+                ("CSV fayl", "*.csv")
+            ]
+        )
+
+        if not filename:
+            return
+
+        with open(
+            filename,
+            "w",
+            newline="",
+            encoding="utf-8-sig"
+        ) as file:
+
+            writer = csv.writer(
+                file,
+                delimiter=";"
+            )
+
+            writer.writerow([
+                "Sana",
+                "Massa (kg)",
+                "Kuch (N)",
+                "Egilish (mm)",
+                "Yung moduli (GPa)"
+            ])
+
+            for r in self.results:
+
+                writer.writerow([
+                    r["date"],
+                    r["mass"],
+                    r["force"],
+                    r["deflection"],
+                    r["young"]
+                ])
+
+        messagebox.showinfo(
+            "Muvaffaqiyatli",
+            "Hisobot CSV formatida saqlandi."
+        )
+
+    # =================================================
+    # YANGI TAJRIBA
+    # =================================================
+
+    def reset(self):
+
+        if not messagebox.askyesno(
+            "Tasdiqlash",
+            "Barcha tajriba natijalarini tozalaysizmi?"
+        ):
+            return
+
+        self.results.clear()
+
+        for item in self.table.get_children():
+            self.table.delete(item)
+
+        self.mass_var.set(0.5)
+        self.mass = 0.5
+        self.mass_label.config(text="0.5 kg")
+
+        self.status.config(
+            text="Yangi tajriba boshlandi."
+        )
+
+        self.summary.config(
+            text="Tajribalar soni: 0"
+        )
+
+        self.draw_lab()
+
+    # =================================================
+    # DASTURNI ISHGA TUSHIRISH
+    # =================================================
 
 
 if __name__ == "__main__":
-    main()
+
+    root = tk.Tk()
+
+    app = YungLaboratory(root)
+
+    root.mainloop()
