@@ -1,473 +1,728 @@
 
-import tkinter as tk
-from tkinter import ttk, messagebox, filedialog
-import math
-import csv
-from datetime import datetime
-
-
-class YungLaboratory:
-
-    def __init__(self, root):
-        self.root = root
-        self.root.title("YUNG MODULI - VIRTUAL LABORATORIYA")
-        self.root.geometry("1100x750")
-        self.root.minsize(900, 650)
-
-        self.g = 9.81
-        self.results = []
-
-        self.mass = tk.DoubleVar(value=0.5)
-        self.a = tk.DoubleVar(value=20)
-        self.b = tk.DoubleVar(value=10)
-        self.length = tk.DoubleVar(value=500)
-
-        self.create_interface()
-        self.draw_lab()
-
-    def create_interface(self):
-        title = tk.Label(
-            self.root,
-            text="YUNG MODULINI ANIQLASH",
-            font=("Arial", 22, "bold"),
-            bg="#17243a",
-            fg="white",
-            pady=15
-        )
-        title.pack(fill="x")
-
-        subtitle = tk.Label(
-            self.root,
-            text="Qattiq jismlar va biologik to‘qimalarning elastik xususiyatlarini o‘rganish",
-            font=("Arial", 11),
-            fg="#555555"
-        )
-        subtitle.pack(pady=8)
-
-        main = tk.Frame(self.root)
-        main.pack(fill="both", expand=True, padx=15, pady=10)
-
-        left = tk.LabelFrame(
-            main,
-            text="LABORATORIYA PARAMETRLARI",
-            font=("Arial", 11, "bold"),
-            padx=12,
-            pady=12
-        )
-        left.pack(side="left", fill="y", padx=5)
-
-        self.add_input(left, "Sterjen eni a (mm):", self.a)
-        self.add_input(left, "Sterjen balandligi b (mm):", self.b)
-        self.add_input(left, "Tayanchlar oralig‘i L (mm):", self.length)
-
-        tk.Label(
-            left,
-            text="Yuk massasi (kg)",
-            font=("Arial", 10, "bold")
-        ).pack(anchor="w", pady=(15, 3))
-
-        tk.Scale(
-            left,
-            variable=self.mass,
-            from_=0.5,
-            to=2.0,
-            resolution=0.5,
-            orient="horizontal",
-            length=220,
-            command=lambda value: self.draw_lab()
-        ).pack()
-
-        self.mass_label = tk.Label(
-            left,
-            text="0.5 kg",
-            font=("Arial", 12, "bold"),
-            fg="#087ea4"
-        )
-        self.mass_label.pack()
-
-        ttk.Button(
-            left,
-            text="YUKNI QO‘SHISH",
-            command=self.add_measurement
-        ).pack(fill="x", pady=8)
-
-        ttk.Button(
-            left,
-            text="YUNG MODULINI HISOBLASH",
-            command=self.calculate
-        ).pack(fill="x", pady=5)
-
-        ttk.Button(
-            left,
-            text="GRAFIKNI KO‘RISH",
-            command=self.draw_graph
-        ).pack(fill="x", pady=5)
-
-        ttk.Button(
-            left,
-            text="CSV HISOBOT",
-            command=self.export_csv
-        ).pack(fill="x", pady=5)
-
-        ttk.Button(
-            left,
-            text="YANGI TAJRIBA",
-            command=self.reset
-        ).pack(fill="x", pady=5)
-
-        right = tk.Frame(main)
-        right.pack(side="right", fill="both", expand=True, padx=5)
-
-        self.canvas = tk.Canvas(
-            right,
-            height=260,
-            bg="white",
-            highlightthickness=1,
-            highlightbackground="#cccccc"
-        )
-        self.canvas.pack(fill="x", pady=5)
-
-        self.status = tk.Label(
-            right,
-            text="Tajriba boshlashga tayyor.",
-            font=("Arial", 11, "bold"),
-            fg="#087ea4"
-        )
-        self.status.pack(pady=8)
-
-        columns = ("mass", "force", "deflection", "young")
-
-        self.table = ttk.Treeview(
-            right,
-            columns=columns,
-            show="headings",
-            height=10
-        )
-
-        self.table.heading("mass", text="Massa (kg)")
-        self.table.heading("force", text="Kuch (N)")
-        self.table.heading("deflection", text="Egilish (mm)")
-        self.table.heading("young", text="Yung moduli (GPa)")
-
-        self.table.column("mass", width=100, anchor="center")
-        self.table.column("force", width=100, anchor="center")
-        self.table.column("deflection", width=120, anchor="center")
-        self.table.column("young", width=140, anchor="center")
-
-        self.table.pack(fill="both", expand=True, pady=8)
-
-        self.result_label = tk.Label(
-            right,
-            text="O‘rtacha Yung moduli: —",
-            font=("Arial", 14, "bold"),
-            fg="#087ea4"
-        )
-        self.result_label.pack(pady=10)
-
-    def add_input(self, parent, label, variable):
-        tk.Label(
-            parent,
-            text=label,
-            font=("Arial", 10)
-        ).pack(anchor="w", pady=(7, 2))
-
-        tk.Entry(
-            parent,
-            textvariable=variable,
-            font=("Arial", 11),
-            width=20
-        ).pack(anchor="w")
-
-    def get_parameters(self):
-        a = self.a.get() / 1000
-        b = self.b.get() / 1000
-        L = self.length.get() / 1000
-
-        if a <= 0 or b <= 0 or L <= 0:
-            raise ValueError("O‘lchamlar noldan katta bo‘lishi kerak.")
-
-        return a, b, L
-
-    def draw_lab(self):
-        self.canvas.delete("all")
-
-        width = 650
-        center = width // 2
-        y = 115
-
-        mass = self.mass.get()
-        self.mass_label.config(text=f"{mass:.1f} kg")
-
-        self.canvas.create_text(
-            center, 20,
-            text="VIRTUAL STERJEN TAJRIBASI",
-            font=("Arial", 13, "bold"),
-            fill="#17243a"
-        )
-
-        self.canvas.create_line(
-            80, y, 570, y,
-            width=8,
-            fill="#087ea4"
-        )
-
-        self.canvas.create_polygon(
-            100, y + 8, 80, y + 48, 120, y + 48,
-            fill="#777777"
-        )
-
-        self.canvas.create_polygon(
-            550, y + 8, 530, y + 48, 570, y + 48,
-            fill="#777777"
-        )
-
-        self.canvas.create_line(
-            center, y - 5, center, y + 35,
-            fill="#d62728",
-            width=3
-        )
-
-        self.canvas.create_rectangle(
-            center - 28, y + 35,
-            center + 28, y + 70,
-            fill="#f0a000",
-            outline="#9b6500"
-        )
-
-        self.canvas.create_text(
-            center, y + 52,
-            text=f"{mass:.1f} kg",
-            font=("Arial", 10, "bold")
-        )
-
-        self.canvas.create_text(
-            center, 225,
-            text="Sterjen ikki tayanch orasida joylashgan",
-            font=("Arial", 10),
-            fill="#555555"
-        )
-
-    def add_measurement(self):
-        try:
-            a, b, L = self.get_parameters()
-            mass = self.mass.get()
-
-            force = mass * self.g
-
-            # Simulyatsiya uchun yog‘ochning taxminiy
-            # Yung moduli: 10 GPa.
-            E_reference = 10e9
-
-            # To‘g‘ri to‘rtburchak kesimli sterjen:
-            # lambda = F * L^3 / (4 * E * a * b^3)
-            deflection = (
-                force * L ** 3 /
-                (4 * E_reference * a * b ** 3)
-            )
-
-            deflection_mm = deflection * 1000
-
-            # Yung moduli:
-            # E = F * L^3 / (4 * a * b^3 * lambda)
-            young = (
-                force * L ** 3 /
-                (4 * a * b ** 3 * deflection)
-            )
-
-            young_gpa = young / 1e9
-
-            item = {
-                "mass": mass,
-                "force": force,
-                "deflection": deflection_mm,
-                "young": young_gpa
-            }
-
-            self.results.append(item)
-
-            self.table.insert(
-                "",
-                "end",
-                values=(
-                    f"{mass:.1f}",
-                    f"{force:.2f}",
-                    f"{deflection_mm:.5f}",
-                    f"{young_gpa:.3f}"
-                )
-            )
-
-            self.status.config(
-                text=f"{mass:.1f} kg yuk bilan tajriba bajarildi."
-            )
-
-        except (ValueError, tk.TclError) as error:
-            messagebox.showerror("Xatolik", str(error))
-
-    def calculate(self):
-        if not self.results:
-            messagebox.showwarning(
-                "Diqqat",
-                "Avval tajriba o'tkazing!"
-            )
-            return
-
-        average = sum(
-            item["young"] for item in self.results
-        ) / len(self.results)
-
-        self.result_label.config(
-            text=f"O‘rtacha Yung moduli: {average:.3f} GPa"
-        )
-
-        self.status.config(
-            text="Hisoblash muvaffaqiyatli yakunlandi."
-        )
-
-    def draw_graph(self):
-        if len(self.results) < 2:
-            messagebox.showwarning(
-                "Diqqat",
-                "Grafik uchun kamida 2 ta tajriba kerak."
-            )
-            return
-
-        window = tk.Toplevel(self.root)
-        window.title("TAJRIBA GRAFIGI")
-        window.geometry("650x450")
-
-        graph = tk.Canvas(
-            window,
-            bg="white",
-            width=620,
-            height=390
-        )
-        graph.pack(fill="both", expand=True, padx=10, pady=10)
-
-        x0, y0 = 65, 330
-        x1, y1 = 580, 40
-
-        graph.create_line(x0, y0, x1, y0, width=2)
-        graph.create_line(x0, y0, x0, y1, width=2)
-
-        graph.create_text(
-            320, 365,
-            text="Kuch (N)",
-            font=("Arial", 11)
-        )
-
-        graph.create_text(
-            25, 170,
-            text="Egilish (mm)",
-            angle=90,
-            font=("Arial", 10)
-        )
-
-        max_force = max(item["force"] for item in self.results)
-        max_deflection = max(
-            item["deflection"] for item in self.results
-        )
-
-        if max_force == 0 or max_deflection == 0:
-            return
-
-        points = []
-
-        for item in self.results:
-            x = x0 + item["force"] / max_force * (x1 - x0)
-            y = y0 - item["deflection"] / max_deflection * (y0 - y1)
-            points.append((x, y))
-
-            graph.create_oval(
-                x - 5, y - 5, x + 5, y + 5,
-                fill="#087ea4",
-                outline=""
-            )
-
-        points.sort(key=lambda point: point[0])
-
-        for i in range(len(points) - 1):
-            graph.create_line(
-                points[i][0], points[i][1],
-                points[i + 1][0], points[i + 1][1],
-                fill="#d62728",
-                width=2
-            )
-
-        graph.create_text(
-            320, 15,
-            text="KUCH VA EGILISH GRAFIGI",
-            font=("Arial", 13, "bold")
-        )
-
-    def export_csv(self):
-        if not self.results:
-            messagebox.showwarning(
-                "Diqqat",
-                "Saqlash uchun natijalar mavjud emas."
-            )
-            return
-
-        filename = filedialog.asksaveasfilename(
-            defaultextension=".csv",
-            filetypes=[("CSV fayl", "*.csv")]
-        )
-
-        if not filename:
-            return
-
-        with open(
-            filename,
-            "w",
-            newline="",
-            encoding="utf-8-sig"
-        ) as file:
-            writer = csv.writer(file)
-
-            writer.writerow([
-                "Massa (kg)",
-                "Kuch (N)",
-                "Egilish (mm)",
-                "Yung moduli (GPa)"
-            ])
-
-            for item in self.results:
-                writer.writerow([
-                    item["mass"],
-                    item["force"],
-                    item["deflection"],
-                    item["young"]
-                ])
-
-        messagebox.showinfo(
-            "Tayyor",
-            "Natijalar CSV faylga saqlandi."
-        )
-
-    def reset(self):
-        if not messagebox.askyesno(
-            "Tasdiqlash",
-            "Barcha tajriba natijalarini tozalaysizmi?"
-        ):
-            return
-
-        self.results.clear()
-
-        for item in self.table.get_children():
-            self.table.delete(item)
-
-        self.result_label.config(
-            text="O‘rtacha Yung moduli: —"
-        )
-
-        self.status.config(
-            text="Yangi tajriba boshlashga tayyor."
-        )
-
-        self.mass.set(0.5)
-        self.draw_lab()
-
-
-if __name__ == "__main__":
-    root = tk.Tk()
-    app = YungLaboratory(root)
-    root.mainloop()
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yung moduli — Virtual laboratoriya</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0b1220;
+    color: #eaf2ff;
+}
+
+header {
+    padding: 25px 15px;
+    text-align: center;
+    background: linear-gradient(120deg, #102b50, #087ea4);
+}
+
+header h1 {
+    margin: 0 0 10px;
+    font-size: 25px;
+}
+
+header p {
+    margin: 0;
+    color: #d3eaff;
+}
+
+.container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 18px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 18px;
+}
+
+.panel {
+    background: #17243a;
+    border: 1px solid #2c4565;
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 18px;
+}
+
+h2 {
+    font-size: 17px;
+    margin-top: 0;
+    color: #66d9ff;
+}
+
+label {
+    display: block;
+    margin-top: 15px;
+    font-size: 13px;
+    color: #c7d7eb;
+}
+
+input {
+    width: 100%;
+    padding: 11px;
+    margin-top: 7px;
+    border-radius: 8px;
+    border: 1px solid #49617e;
+    background: #0d192b;
+    color: white;
+    font-size: 15px;
+}
+
+input[type=range] {
+    padding: 0;
+    accent-color: #21c6f7;
+}
+
+.value {
+    color: #60d9ff;
+    font-weight: bold;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border: 0;
+    border-radius: 8px;
+    background: #087ea4;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0b9dc9;
+}
+
+button.secondary {
+    background: #304763;
+}
+
+button.danger {
+    background: #9b394b;
+}
+
+.lab {
+    background: #f5f9ff;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.lab svg {
+    width: 100%;
+    display: block;
+}
+
+.result {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.metric {
+    background: #0d192b;
+    border: 1px solid #2c4565;
+    padding: 13px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.metric small {
+    display: block;
+    color: #a9bdd5;
+    margin-bottom: 8px;
+}
+
+.metric strong {
+    color: #62d9ff;
+    font-size: 18px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+th, td {
+    padding: 10px 7px;
+    border-bottom: 1px solid #34465e;
+    text-align: center;
+}
+
+th {
+    color: #65d9ff;
+}
+
+.chart {
+    width: 100%;
+    height: 260px;
+    background: #0d192b;
+    border-radius: 10px;
+}
+
+.formula {
+    background: #0d192b;
+    border-left: 4px solid #20c8f5;
+    padding: 13px;
+    margin: 10px 0;
+    border-radius: 5px;
+    line-height: 1.8;
+}
+
+.info {
+    color: #c4d5e9;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #91a9c4;
+    font-size: 12px;
+}
+
+@media(max-width: 750px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .result {
+        grid-template-columns: 1fr;
+    }
+
+    header h1 {
+        font-size: 20px;
+    }
+
+    table {
+        font-size: 11px;
+    }
+
+    th, td {
+        padding: 8px 3px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>YUNG MODULI</h1>
+    <p>2D VIRTUAL FIZIKA LABORATORIYASI</p>
+    <p>Qattiq jismlar va biologik to‘qimalarning elastik xususiyatlari</p>
+</header>
+
+<div class="container">
+
+<div class="grid">
+
+<!-- CHAP PANEL -->
+<div>
+
+<div class="panel">
+<h2>Laboratoriya parametrlari</h2>
+
+<label>Sterjen eni a (mm)</label>
+<input id="a" type="number" value="20" min="1" step="1">
+
+<label>Sterjen balandligi b (mm)</label>
+<input id="b" type="number" value="10" min="1" step="1">
+
+<label>Tayanchlar oralig‘i L (mm)</label>
+<input id="L" type="number" value="500" min="1" step="10">
+
+<label>Yuk massasi: <span class="value" id="massText">0.5 kg</span></label>
+<input id="mass" type="range" min="0.5" max="2" step="0.5" value="0.5">
+
+<label>O‘lchangan egilish λ (mm)</label>
+<input id="deflection" type="number" step="0.001" placeholder="Avtomatik o‘lchanadi">
+
+<button onclick="runExperiment()">TAJRIBANI O‘TKAZISH</button>
+<button onclick="calculate()">YUNG MODULINI HISOBLASH</button>
+<button class="secondary" onclick="resetLab()">YANGI TAJRIBA</button>
+<button class="secondary" onclick="downloadCSV()">CSV HISOBOTNI YUKLASH</button>
+</div>
+
+<div class="panel">
+<h2>Nazariy ma’lumot</h2>
+
+<p class="info">
+Yung moduli materialning elastik deformatsiyaga qarshiligini
+ifodalaydi. U materialning qattiqligini tavsiflovchi fizik kattalikdir.
+</p>
+
+<div class="formula">
+<b>1. Nisbiy deformatsiya</b><br>
+ε = Δl / l
+</div>
+
+<div class="formula">
+<b>2. Mexanik kuchlanish</b><br>
+σ = F / S
+</div>
+
+<div class="formula">
+<b>3. Guk qonuni</b><br>
+σ = E · ε
+</div>
+
+<div class="formula">
+<b>4. Yung moduli</b><br>
+E = σ / ε
+</div>
+
+<div class="formula">
+<b>5. Sterjen egilishi orqali</b><br>
+E = F · L³ / (4 · a · b³ · λ)
+</div>
+
+<p class="info">
+Bu yerda F = mg, a va b — sterjen kesimining o‘lchamlari,
+L — tayanchlar oralig‘i, λ — markaziy egilish.
+</p>
+</div>
+
+</div>
+
+<!-- O‘NG PANEL -->
+<div>
+
+<div class="panel">
+<h2>2D virtual tajriba</h2>
+
+<div class="lab">
+<svg id="beamSVG" viewBox="0 0 700 310">
+
+<defs>
+    <linearGradient id="beamColor" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0%" stop-color="#32bde9"/>
+        <stop offset="100%" stop-color="#087ea4"/>
+    </linearGradient>
+</defs>
+
+<rect width="700" height="310" fill="#f5f9ff"/>
+
+<text x="350" y="28" text-anchor="middle"
+font-size="18" font-weight="bold" fill="#17243a">
+2D STERJEN EGILISHI
+</text>
+
+<!-- Tayanchlar -->
+<polygon points="110,180 80,235 140,235" fill="#65758a"/>
+<polygon points="590,180 560,235 620,235" fill="#65758a"/>
+
+<line x1="70" y1="235" x2="630" y2="235"
+stroke="#9aa8b7" stroke-width="3"/>
+
+<!-- Sterjen -->
+<path id="beam"
+d="M 110 180 Q 350 180 590 180"
+stroke="url(#beamColor)"
+stroke-width="15"
+fill="none"
+stroke-linecap="round"/>
+
+<!-- Yuk ipi -->
+<line id="rope" x1="350" y1="180" x2="350" y2="195"
+stroke="#df485b" stroke-width="3"/>
+
+<!-- Yuk -->
+<rect id="weight" x="326" y="195" width="48" height="35"
+rx="5" fill="#f0a020" stroke="#a66a00" stroke-width="2"/>
+
+<text id="weightText" x="350" y="218"
+text-anchor="middle" font-size="13"
+font-weight="bold" fill="#17243a">0.5 kg</text>
+
+<!-- Kuch -->
+<line id="forceArrow" x1="350" y1="155" x2="350" y2="180"
+stroke="#df485b" stroke-width="3"/>
+
+<text x="350" y="265" text-anchor="middle"
+font-size="13" fill="#17243a">
+Sterjen ikki tayanch orasida egiladi
+</text>
+
+<text x="350" y="286" text-anchor="middle"
+font-size="12" fill="#52647a">
+Yuk markaziy nuqtaga qo‘yilgan
+</text>
+
+</svg>
+</div>
+
+<div class="result">
+
+<div class="metric">
+<small>Kuch F</small>
+<strong id="forceResult">4.91 N</strong>
+</div>
+
+<div class="metric">
+<small>Egilish λ</small>
+<strong id="bendResult">— mm</strong>
+</div>
+
+<div class="metric">
+<small>Yung moduli</small>
+<strong id="youngResult">— GPa</strong>
+</div>
+
+</div>
+</div>
+
+<div class="panel">
+<h2>Tajriba natijalari</h2>
+
+<div style="overflow-x:auto">
+<table>
+<thead>
+<tr>
+<th>№</th>
+<th>Massa</th>
+<th>Kuch (N)</th>
+<th>Egilish (mm)</th>
+<th>E (GPa)</th>
+</tr>
+</thead>
+<tbody id="tableBody">
+</tbody>
+</table>
+</div>
+
+<p id="average" class="info">O‘rtacha Yung moduli: —</p>
+</div>
+
+<div class="panel">
+<h2>Kuch va egilish grafigi</h2>
+<canvas id="chart" class="chart" width="800" height="260"></canvas>
+</div>
+
+<div class="panel">
+<h2>Biologik ahamiyati</h2>
+<p class="info">
+Yung moduli biologik to‘qimalarning mexanik xususiyatlarini
+o‘rganishda muhim ahamiyatga ega.
+</p>
+<ul class="info">
+<li>Suyak — yuqori elastiklik moduli va mustahkamlikka ega.</li>
+<li>Pay — cho‘zilish ta’siriga qarshilik ko‘rsatadi.</li>
+<li>Mushak — elastik va faol qisqaruvchi to‘qimadir.</li>
+<li>Tog‘ay — bosim va deformatsiyaga qarshilik ko‘rsatadi.</li>
+</ul>
+</div>
+
+</div>
+</div>
+</div>
+
+<footer>
+YUNG MODULI — VIRTUAL LABORATORIYA | Fizika va tibbiy biofizika
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const g = 9.81;
+
+// Simulyatsiyadagi sterjen materiali uchun
+// namunaviy Yung moduli: 10 GPa.
+const referenceE = 10e9;
+
+let results = [];
+let currentDeflection = 0;
+
+function parameters() {
+    const a = Number($("a").value) / 1000;
+    const b = Number($("b").value) / 1000;
+    const L = Number($("L").value) / 1000;
+
+    if (![a,b,L].every(v => Number.isFinite(v) && v > 0)) {
+        throw new Error("Barcha o‘lchamlar musbat son bo‘lishi kerak.");
+    }
+
+    return {a,b,L};
+}
+
+function updateMass() {
+    const mass = Number($("mass").value);
+    $("massText").textContent = mass.toFixed(1) + " kg";
+    $("forceResult").textContent = (mass*g).toFixed(2) + " N";
+    drawBeam(0);
+}
+
+function drawBeam(deflectionMM) {
+    const mass = Number($("mass").value);
+
+    const bend = Math.min(deflectionMM * 180, 55);
+
+    const path = `M 110 180 Q 350 ${180+bend} 590 180`;
+
+    $("beam").setAttribute("d", path);
+
+    const bottom = 180 + bend;
+
+    $("rope").setAttribute("y1", bottom);
+    $("rope").setAttribute("y2", bottom + 15);
+
+    $("weight").setAttribute("y", bottom + 15);
+    $("weightText").setAttribute("y", bottom + 37);
+
+    $("forceArrow").setAttribute("y1", bottom - 25);
+    $("forceArrow").setAttribute("y2", bottom);
+
+    $("weightText").textContent = mass.toFixed(1) + " kg";
+}
+
+function runExperiment() {
+    try {
+        const {a,b,L} = parameters();
+
+        const mass = Number($("mass").value);
+        const force = mass * g;
+
+        // Markaziy yuklangan, ikki tayanchli sterjen.
+        // lambda = F * L^3 / (4 * E * a * b^3)
+
+        const exactDeflection =
+            force * Math.pow(L,3) /
+            (4 * referenceE * a * Math.pow(b,3));
+
+        // Virtual indikatorning 0.001 mm aniqligi.
+        const measured =
+            Math.round(exactDeflection * 100000) / 100000;
+
+        if (!Number.isFinite(measured) || measured <= 0) {
+            throw new Error("Egilish qiymatini aniqlab bo‘lmadi.");
+        }
+
+        currentDeflection = measured * 1000;
+
+        $("deflection").value = currentDeflection.toFixed(5);
+        $("bendResult").textContent =
+            currentDeflection.toFixed(5) + " mm";
+
+        $("forceResult").textContent = force.toFixed(2) + " N";
+
+        drawBeam(currentDeflection);
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+function calculate() {
+    try {
+        const {a,b,L} = parameters();
+
+        const mass = Number($("mass").value);
+        const force = mass * g;
+
+        const lambdaMM = Number($("deflection").value);
+
+        if (!Number.isFinite(lambdaMM) || lambdaMM <= 0) {
+            throw new Error("Avval tajriba o'tkazing yoki egilishni kiriting.");
+        }
+
+        const lambda = lambdaMM / 1000;
+
+        const E =
+            force * Math.pow(L,3) /
+            (4 * a * Math.pow(b,3) * lambda);
+
+        const E_GPa = E / 1e9;
+
+        $("youngResult").textContent = E_GPa.toFixed(3) + " GPa";
+
+        const item = {
+            mass,
+            force,
+            deflection: lambdaMM,
+            young: E_GPa
+        };
+
+        results.push(item);
+        updateTable();
+        drawChart();
+
+        const average = results.reduce(
+            (sum, item) => sum + item.young, 0
+        ) / results.length;
+
+        $("average").textContent =
+            "O‘rtacha Yung moduli: " + average.toFixed(3) + " GPa";
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+function updateTable() {
+    $("tableBody").innerHTML = "";
+
+    results.forEach((item,index) => {
+        const row = document.createElement("tr");
+
+        [
+            index + 1,
+            item.mass.toFixed(1) + " kg",
+            item.force.toFixed(2),
+            item.deflection.toFixed(5),
+            item.young.toFixed(3)
+        ].forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        $("tableBody").appendChild(row);
+    });
+}
+
+function drawChart() {
+    const canvas = $("chart");
+    const ctx = canvas.getContext("2d");
+
+    const w = canvas.width;
+    const h = canvas.height;
+
+    ctx.clearRect(0,0,w,h);
+
+    const left = 65;
+    const right = w - 30;
+    const top = 25;
+    const bottom = h - 45;
+
+    ctx.strokeStyle = "#71869e";
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+    ctx.moveTo(left,top);
+    ctx.lineTo(left,bottom);
+    ctx.lineTo(right,bottom);
+    ctx.stroke();
+
+    ctx.fillStyle = "#d8e9ff";
+    ctx.font = "14px Arial";
+    ctx.fillText("Egilish (mm)", 12, 18);
+    ctx.fillText("Kuch (N)", right - 65, h - 12);
+
+    if (results.length === 0) {
+        ctx.fillText("Tajriba natijalari hali mavjud emas.", 180, 130);
+        return;
+    }
+
+    const maxForce = Math.max(...results.map(x => x.force)) * 1.15;
+    const maxDef = Math.max(...results.map(x => x.deflection)) * 1.15;
+
+    ctx.strokeStyle = "#28425e";
+    ctx.fillStyle = "#a9bdd5";
+    ctx.lineWidth = 1;
+
+    for (let i=0; i<=5; i++) {
+        const y = bottom - i * (bottom-top) / 5;
+        ctx.beginPath();
+        ctx.moveTo(left,y);
+        ctx.lineTo(right,y);
+        ctx.stroke();
+
+        ctx.fillText((maxDef*i/5).toFixed(3), 5, y+4);
+    }
+
+    const points = results.map(item => ({
+        x: left + item.force/maxForce*(right-left),
+        y: bottom - item.deflection/maxDef*(bottom-top)
+    })).sort((a,b) => a.x-b.x);
+
+    ctx.strokeStyle = "#24c5f3";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+
+    points.forEach((point,i) => {
+        if (i===0) ctx.moveTo(point.x,point.y);
+        else ctx.lineTo(point.x,point.y);
+    });
+
+    ctx.stroke();
+
+    ctx.fillStyle = "#f3b33e";
+
+    points.forEach(point => {
+        ctx.beginPath();
+        ctx.arc(point.x,point.y,5,0,Math.PI*2);
+        ctx.fill();
+    });
+}
+
+function downloadCSV() {
+    if (results.length === 0) {
+        alert("Avval tajriba o'tkazing.");
+        return;
+    }
+
+    const rows = [
+        ["Massa (kg)","Kuch (N)","Egilish (mm)","Yung moduli (GPa)"],
+        ...results.map(item => [
+            item.mass,
+            item.force,
+            item.deflection,
+            item.young
+        ])
+    ];
+
+    const csv = "\uFEFF" + rows.map(
+        row => row.join(";")
+    ).join("\n");
+
+    const blob = new Blob([csv], {type:"text/csv;charset=utf-8;"});
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "yung_moduli_hisobot.csv";
+    link.click();
+
+    URL.revokeObjectURL(url);
+}
+
+function resetLab() {
+    results = [];
+    currentDeflection = 0;
+
+    $("tableBody").innerHTML = "";
+    $("deflection").value = "";
+    $("youngResult").textContent = "— GPa";
+    $("bendResult").textContent = "— mm";
+    $("average").textContent = "O‘rtacha Yung moduli: —";
+
+    drawBeam(0);
+    drawChart();
+}
+
+$("mass").addEventListener("input",updateMass);
+
+$("a").addEventListener("input",() => drawBeam(0));
+$("b").addEventListener("input",() => drawBeam(0));
+$("L").addEventListener("input",() => drawBeam(0));
+
+updateMass();
+drawChart();
+</script>
+
+</body>
+</html>
