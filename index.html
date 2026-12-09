@@ -3,726 +3,544 @@
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Yung moduli — Virtual laboratoriya</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yung moduli - Virtual laboratoriya</title>
 <style>
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #0b1220;
-    color: #eaf2ff;
-}
-
-header {
-    padding: 25px 15px;
-    text-align: center;
-    background: linear-gradient(120deg, #102b50, #087ea4);
-}
-
-header h1 {
-    margin: 0 0 10px;
-    font-size: 25px;
-}
-
-header p {
-    margin: 0;
-    color: #d3eaff;
-}
-
-.container {
-    max-width: 1200px;
-    margin: auto;
-    padding: 18px;
-}
-
-.grid {
-    display: grid;
-    grid-template-columns: 300px 1fr;
-    gap: 18px;
-}
-
-.panel {
-    background: #17243a;
-    border: 1px solid #2c4565;
-    border-radius: 14px;
-    padding: 18px;
-    margin-bottom: 18px;
-}
-
-h2 {
-    font-size: 17px;
-    margin-top: 0;
-    color: #66d9ff;
-}
-
-label {
-    display: block;
-    margin-top: 15px;
-    font-size: 13px;
-    color: #c7d7eb;
-}
-
-input {
-    width: 100%;
-    padding: 11px;
-    margin-top: 7px;
-    border-radius: 8px;
-    border: 1px solid #49617e;
-    background: #0d192b;
-    color: white;
-    font-size: 15px;
-}
-
-input[type=range] {
-    padding: 0;
-    accent-color: #21c6f7;
-}
-
-.value {
-    color: #60d9ff;
-    font-weight: bold;
-}
-
-button {
-    width: 100%;
-    padding: 12px;
-    margin-top: 10px;
-    border: 0;
-    border-radius: 8px;
-    background: #087ea4;
-    color: white;
-    font-size: 14px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-button:hover {
-    background: #0b9dc9;
-}
-
-button.secondary {
-    background: #304763;
-}
-
-button.danger {
-    background: #9b394b;
-}
-
-.lab {
-    background: #f5f9ff;
-    border-radius: 12px;
-    overflow: hidden;
-}
-
-.lab svg {
-    width: 100%;
-    display: block;
-}
-
-.result {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin-top: 15px;
-}
-
-.metric {
-    background: #0d192b;
-    border: 1px solid #2c4565;
-    padding: 13px;
-    border-radius: 10px;
-    text-align: center;
-}
-
-.metric small {
-    display: block;
-    color: #a9bdd5;
-    margin-bottom: 8px;
-}
-
-.metric strong {
-    color: #62d9ff;
-    font-size: 18px;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-}
-
-th, td {
-    padding: 10px 7px;
-    border-bottom: 1px solid #34465e;
-    text-align: center;
-}
-
-th {
-    color: #65d9ff;
-}
-
-.chart {
-    width: 100%;
-    height: 260px;
-    background: #0d192b;
-    border-radius: 10px;
-}
-
-.formula {
-    background: #0d192b;
-    border-left: 4px solid #20c8f5;
-    padding: 13px;
-    margin: 10px 0;
-    border-radius: 5px;
-    line-height: 1.8;
-}
-
-.info {
-    color: #c4d5e9;
-    font-size: 14px;
-    line-height: 1.7;
-}
-
-footer {
-    text-align: center;
-    padding: 25px;
-    color: #91a9c4;
-    font-size: 12px;
-}
-
-@media(max-width: 750px) {
-    .grid {
-        grid-template-columns: 1fr;
-    }
-
-    .result {
-        grid-template-columns: 1fr;
-    }
-
-    header h1 {
-        font-size: 20px;
-    }
-
-    table {
-        font-size: 11px;
-    }
-
-    th, td {
-        padding: 8px 3px;
-    }
-}
+*{box-sizing:border-box}
+body{margin:0;background:#0b1424;color:#eaf2ff;font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#10294a,#087ea4);padding:22px 14px;text-align:center}
+header h1{font-size:24px;margin:0 0 8px}
+header p{margin:5px;color:#d5edff}
+main{max-width:1150px;margin:auto;padding:15px}
+.panel{background:#17243a;border:1px solid #304763;border-radius:13px;padding:16px;margin-bottom:15px}
+h2{font-size:17px;color:#69d9ff;margin:0 0 14px}
+h3{font-size:14px;color:#9edfff}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+label{display:block;font-size:13px;color:#c7d7eb;margin:12px 0 5px}
+input{width:100%;padding:10px;border:1px solid #425b78;border-radius:7px;background:#0c192b;color:white;font-size:15px}
+button{padding:11px;border:0;border-radius:8px;background:#087ea4;color:white;font-weight:bold;cursor:pointer}
+button:active{opacity:.7}
+button:disabled{opacity:.35;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions button{flex:1;min-width:125px}
+.secondary{background:#405673}
+.danger{background:#a13d50}
+.lab{background:#f4f8ff;border-radius:9px;overflow:hidden}
+svg{width:100%;display:block}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.metric{background:#0c192b;border:1px solid #304763;border-radius:8px;padding:12px;text-align:center}
+.metric small{display:block;color:#a9c0d9;margin-bottom:8px}
+.metric strong{color:#61d9ff;font-size:17px}
+table{border-collapse:collapse;width:100%;font-size:12px;min-width:580px}
+th,td{padding:9px 6px;text-align:center;border-bottom:1px solid #354a64}
+th{color:#6cdbff}
+.tablewrap{overflow-x:auto}
+.note{font-size:13px;color:#b9cbe0;line-height:1.7}
+.formula{background:#0c192b;padding:12px;border-left:3px solid #28c5ed;border-radius:5px;margin:8px 0;line-height:1.7}
+.status{padding:11px;background:#0c192b;border-radius:8px;color:#6cdbff;font-size:13px;margin-top:10px}
+canvas{width:100%;background:#0c192b;border-radius:8px}
+@media(max-width:750px){.layout{grid-template-columns:1fr}.metrics{grid-template-columns:1fr}header h1{font-size:20px}}
 </style>
 </head>
 
 <body>
-
 <header>
-    <h1>YUNG MODULI</h1>
-    <p>2D VIRTUAL FIZIKA LABORATORIYASI</p>
-    <p>Qattiq jismlar va biologik to‘qimalarning elastik xususiyatlari</p>
+<h1>YUNG MODULINI ANIQLASH</h1>
+<p>Qattiq jismlar va biologik to‘qimalarning mexanik xususiyatlari</p>
+<p>2D VIRTUAL LABORATORIYA</p>
 </header>
 
-<div class="container">
-
-<div class="grid">
-
-<!-- CHAP PANEL -->
-<div>
+<main>
 
 <div class="panel">
-<h2>Laboratoriya parametrlari</h2>
-
-<label>Sterjen eni a (mm)</label>
-<input id="a" type="number" value="20" min="1" step="1">
-
-<label>Sterjen balandligi b (mm)</label>
-<input id="b" type="number" value="10" min="1" step="1">
-
-<label>Tayanchlar oralig‘i L (mm)</label>
-<input id="L" type="number" value="500" min="1" step="10">
-
-<label>Yuk massasi: <span class="value" id="massText">0.5 kg</span></label>
-<input id="mass" type="range" min="0.5" max="2" step="0.5" value="0.5">
-
-<label>O‘lchangan egilish λ (mm)</label>
-<input id="deflection" type="number" step="0.001" placeholder="Avtomatik o‘lchanadi">
-
-<button onclick="runExperiment()">TAJRIBANI O‘TKAZISH</button>
-<button onclick="calculate()">YUNG MODULINI HISOBLASH</button>
-<button class="secondary" onclick="resetLab()">YANGI TAJRIBA</button>
-<button class="secondary" onclick="downloadCSV()">CSV HISOBOTNI YUKLASH</button>
-</div>
-
-<div class="panel">
-<h2>Nazariy ma’lumot</h2>
-
-<p class="info">
-Yung moduli materialning elastik deformatsiyaga qarshiligini
-ifodalaydi. U materialning qattiqligini tavsiflovchi fizik kattalikdir.
-</p>
-
-<div class="formula">
-<b>1. Nisbiy deformatsiya</b><br>
-ε = Δl / l
-</div>
-
-<div class="formula">
-<b>2. Mexanik kuchlanish</b><br>
-σ = F / S
-</div>
-
-<div class="formula">
-<b>3. Guk qonuni</b><br>
-σ = E · ε
-</div>
-
-<div class="formula">
-<b>4. Yung moduli</b><br>
-E = σ / ε
-</div>
-
-<div class="formula">
-<b>5. Sterjen egilishi orqali</b><br>
-E = F · L³ / (4 · a · b³ · λ)
-</div>
-
-<p class="info">
-Bu yerda F = mg, a va b — sterjen kesimining o‘lchamlari,
-L — tayanchlar oralig‘i, λ — markaziy egilish.
-</p>
-</div>
-
-</div>
-
-<!-- O‘NG PANEL -->
-<div>
-
-<div class="panel">
-<h2>2D virtual tajriba</h2>
-
+<h2>1. Laboratoriya qurilmasi</h2>
 <div class="lab">
-<svg id="beamSVG" viewBox="0 0 700 310">
-
-<defs>
-    <linearGradient id="beamColor" x1="0" x2="0" y1="0" y2="1">
-        <stop offset="0%" stop-color="#32bde9"/>
-        <stop offset="100%" stop-color="#087ea4"/>
-    </linearGradient>
-</defs>
-
-<rect width="700" height="310" fill="#f5f9ff"/>
-
-<text x="350" y="28" text-anchor="middle"
-font-size="18" font-weight="bold" fill="#17243a">
-2D STERJEN EGILISHI
-</text>
+<svg viewBox="0 0 700 310">
+<rect width="700" height="310" fill="#f4f8ff"/>
+<text x="350" y="27" text-anchor="middle" fill="#18334e" font-size="17" font-weight="bold">YOG‘OCH STERJENNING EGILISH TAJRIBASI</text>
 
 <!-- Tayanchlar -->
-<polygon points="110,180 80,235 140,235" fill="#65758a"/>
-<polygon points="590,180 560,235 620,235" fill="#65758a"/>
-
-<line x1="70" y1="235" x2="630" y2="235"
-stroke="#9aa8b7" stroke-width="3"/>
+<polygon points="115,170 80,235 150,235" fill="#75869a" stroke="#394c62" stroke-width="2"/>
+<polygon points="585,170 550,235 620,235" fill="#75869a" stroke="#394c62" stroke-width="2"/>
+<text x="115" y="255" text-anchor="middle" fill="#263d56" font-size="15">A</text>
+<text x="585" y="255" text-anchor="middle" fill="#263d56" font-size="15">B</text>
 
 <!-- Sterjen -->
-<path id="beam"
-d="M 110 180 Q 350 180 590 180"
-stroke="url(#beamColor)"
-stroke-width="15"
-fill="none"
-stroke-linecap="round"/>
+<path id="beam" d="M115 170 Q350 170 585 170" stroke="#a96c32" stroke-width="19" fill="none" stroke-linecap="round"/>
+<path id="beamTop" d="M115 161 Q350 161 585 161" stroke="#d7a16a" stroke-width="3" fill="none"/>
 
-<!-- Yuk ipi -->
-<line id="rope" x1="350" y1="180" x2="350" y2="195"
-stroke="#df485b" stroke-width="3"/>
+<!-- Halqa -->
+<line id="ringLine" x1="350" y1="170" x2="350" y2="185" stroke="#283e55" stroke-width="3"/>
+<ellipse cx="350" cy="188" rx="10" ry="6" fill="none" stroke="#283e55" stroke-width="3"/>
 
-<!-- Yuk -->
-<rect id="weight" x="326" y="195" width="48" height="35"
-rx="5" fill="#f0a020" stroke="#a66a00" stroke-width="2"/>
+<!-- Yuklar -->
+<g id="weights"></g>
 
-<text id="weightText" x="350" y="218"
-text-anchor="middle" font-size="13"
-font-weight="bold" fill="#17243a">0.5 kg</text>
+<!-- Shtangensirkul -->
+<rect x="325" y="265" width="50" height="8" rx="2" fill="#8295a9"/>
+<line x1="350" y1="265" x2="350" y2="210" stroke="#8295a9" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="350" y="294" text-anchor="middle" fill="#263d56" font-size="12">Shtangensirkul indikatori</text>
 
-<!-- Kuch -->
-<line id="forceArrow" x1="350" y1="155" x2="350" y2="180"
-stroke="#df485b" stroke-width="3"/>
-
-<text x="350" y="265" text-anchor="middle"
-font-size="13" fill="#17243a">
-Sterjen ikki tayanch orasida egiladi
-</text>
-
-<text x="350" y="286" text-anchor="middle"
-font-size="12" fill="#52647a">
-Yuk markaziy nuqtaga qo‘yilgan
-</text>
-
+<text x="350" y="55" text-anchor="middle" fill="#263d56" font-size="12">Yuk markazga qo‘yiladi</text>
+<line x1="115" y1="135" x2="585" y2="135" stroke="#526b85" stroke-width="1"/>
+<line x1="115" y1="128" x2="115" y2="142" stroke="#526b85" stroke-width="2"/>
+<line x1="585" y1="128" x2="585" y2="142" stroke="#526b85" stroke-width="2"/>
+<text x="350" y="127" text-anchor="middle" fill="#263d56" font-size="13">L — tayanchlar oralig‘i</text>
 </svg>
 </div>
 
-<div class="result">
-
-<div class="metric">
-<small>Kuch F</small>
-<strong id="forceResult">4.91 N</strong>
+<div class="metrics">
+<div class="metric"><small>Yuk massasi</small><strong id="massView">0 kg</strong></div>
+<div class="metric"><small>Kuch F = mg</small><strong id="forceView">0 N</strong></div>
+<div class="metric"><small>Joriy egilish</small><strong id="bendView">0 mm</strong></div>
+</div>
+<div id="status" class="status">Tajribani boshlash uchun o‘lchamlarni kiriting.</div>
 </div>
 
-<div class="metric">
-<small>Egilish λ</small>
-<strong id="bendResult">— mm</strong>
+<div class="layout">
+
+<div class="panel">
+<h2>2. Sterjen o‘lchamlarini aniqlash</h2>
+<p class="note">Shtangensirkul bilan sterjen eni a va balandligi b ni to‘rt joydan o‘lchang.</p>
+
+<h3>Sterjen eni a (mm)</h3>
+<div class="layout">
+<div><label>1-o‘lchov</label><input id="a1" type="number" value="20" step="0.01"></div>
+<div><label>2-o‘lchov</label><input id="a2" type="number" value="20" step="0.01"></div>
+<div><label>3-o‘lchov</label><input id="a3" type="number" value="20" step="0.01"></div>
+<div><label>4-o‘lchov</label><input id="a4" type="number" value="20" step="0.01"></div>
 </div>
 
-<div class="metric">
-<small>Yung moduli</small>
-<strong id="youngResult">— GPa</strong>
+<h3>Sterjen balandligi b (mm)</h3>
+<div class="layout">
+<div><label>1-o‘lchov</label><input id="b1" type="number" value="10" step="0.01"></div>
+<div><label>2-o‘lchov</label><input id="b2" type="number" value="10" step="0.01"></div>
+<div><label>3-o‘lchov</label><input id="b3" type="number" value="10" step="0.01"></div>
+<div><label>4-o‘lchov</label><input id="b4" type="number" value="10" step="0.01"></div>
 </div>
 
+<label>Tayanchlar oralig‘i L (mm)</label>
+<input id="length" type="number" value="500" min="1" step="1">
+
+<button style="width:100%;margin-top:14px" onclick="saveDimensions()">O‘LCHAMLARNI TASDIQLASH</button>
+<div id="dimensionResult" class="note"></div>
+</div>
+
+<div class="panel">
+<h2>3. Yuk va shtangensirkul</h2>
+<p class="note">Avval boshlang‘ich ko‘rsatkich n₀ ni belgilang. Keyin yuklarni ketma-ket qo‘shing.</p>
+
+<label>Boshlang‘ich ko‘rsatkich n₀ (mm)</label>
+<input id="n0" type="number" value="10.000" step="0.001">
+
+<button style="width:100%;margin-top:10px" onclick="setInitial()">n₀ NI BELGILASH</button>
+
+<label>Yuk massasi</label>
+<input id="massSelect" value="0.5 kg" readonly>
+
+<div class="actions">
+<button onclick="addLoad()">YUKNI QO‘SHISH</button>
+<button class="secondary" onclick="removeLoad()">YUKNI KAMAYTIRISH</button>
+</div>
+
+<label>Yuk ortishidagi ko‘rsatkich n₁ (mm)</label>
+<input id="nUp" type="number" step="0.001" placeholder="Ko‘rsatkich">
+
+<button style="width:100%;margin-top:8px" onclick="recordUp()">ORTISH NATIJASINI YOZISH</button>
+
+<label>Yuk kamayishidagi ko‘rsatkich (mm)</label>
+<input id="nDown" type="number" step="0.001" placeholder="Ko‘rsatkich">
+
+<button style="width:100%;margin-top:8px" onclick="recordDown()">KAMAYISH NATIJASINI YOZISH</button>
 </div>
 </div>
 
 <div class="panel">
-<h2>Tajriba natijalari</h2>
-
-<div style="overflow-x:auto">
+<h2>4. Tajriba natijalari jadvali</h2>
+<div class="tablewrap">
 <table>
 <thead>
 <tr>
-<th>№</th>
-<th>Massa</th>
-<th>Kuch (N)</th>
-<th>Egilish (mm)</th>
-<th>E (GPa)</th>
+<th>Yuk (kg)</th>
+<th>n₀ (mm)</th>
+<th>n₁ ortish</th>
+<th>n₁ kamayish</th>
+<th>λ₁ (mm)</th>
+<th>λ₂ (mm)</th>
+<th>λ o‘rtacha</th>
 </tr>
 </thead>
-<tbody id="tableBody">
-</tbody>
+<tbody id="results"></tbody>
 </table>
 </div>
+<div class="actions">
+<button onclick="calculate()">YUNG MODULINI HISOBLASH</button>
+<button class="secondary" onclick="downloadCSV()">CSV HISOBOT</button>
+<button class="danger" onclick="resetAll()">YANGI TAJRIBA</button>
+</div>
+</div>
 
-<p id="average" class="info">O‘rtacha Yung moduli: —</p>
+<div class="layout">
+<div class="panel">
+<h2>5. Hisoblash natijalari</h2>
+<div class="formula">F = mg</div>
+<div class="formula">λ₁ = n₁(ortish) − n₀</div>
+<div class="formula">λ₂ = n₀ − n₁(kamayish)</div>
+<div class="formula">λ = (λ₁ + λ₂) / 2</div>
+<div class="formula">E = F · L³ / (4 · a · b³ · λ)</div>
+<p class="note">O‘lchamlar hisoblashda metrga, kuch Nyutonga, egilish metrga o‘tkaziladi.</p>
+<div id="calculation" class="note">Hisoblash hali bajarilmadi.</div>
 </div>
 
 <div class="panel">
-<h2>Kuch va egilish grafigi</h2>
-<canvas id="chart" class="chart" width="800" height="260"></canvas>
+<h2>6. Kuch va egilish grafigi</h2>
+<canvas id="chart" width="650" height="300"></canvas>
+</div>
 </div>
 
 <div class="panel">
-<h2>Biologik ahamiyati</h2>
-<p class="info">
-Yung moduli biologik to‘qimalarning mexanik xususiyatlarini
-o‘rganishda muhim ahamiyatga ega.
-</p>
-<ul class="info">
-<li>Suyak — yuqori elastiklik moduli va mustahkamlikka ega.</li>
-<li>Pay — cho‘zilish ta’siriga qarshilik ko‘rsatadi.</li>
-<li>Mushak — elastik va faol qisqaruvchi to‘qimadir.</li>
-<li>Tog‘ay — bosim va deformatsiyaga qarshilik ko‘rsatadi.</li>
-</ul>
+<h2>7. Xulosa</h2>
+<p id="conclusion" class="note">Tajriba yakunlangach, natijalar asosida xulosa shakllantiriladi.</p>
 </div>
 
-</div>
-</div>
-</div>
-
-<footer>
-YUNG MODULI — VIRTUAL LABORATORIYA | Fizika va tibbiy biofizika
-</footer>
+</main>
 
 <script>
 const $ = id => document.getElementById(id);
+const masses = [0.5,1,1.5,2];
+let loadIndex = 0;
+let initialSet = false;
+let dimensions = null;
+let data = [];
 
 const g = 9.81;
 
-// Simulyatsiyadagi sterjen materiali uchun
-// namunaviy Yung moduli: 10 GPa.
+// Virtual indikator uchun namunaviy yog‘och qiymati.
+// Bu qiymat faqat virtual ko‘rsatkich hosil qilish uchun ishlatiladi.
 const referenceE = 10e9;
 
-let results = [];
-let currentDeflection = 0;
+function getNumber(id){
+    const v = Number($(id).value);
+    if(!Number.isFinite(v)) throw new Error("O‘lchov qiymatini tekshiring.");
+    return v;
+}
 
-function parameters() {
-    const a = Number($("a").value) / 1000;
-    const b = Number($("b").value) / 1000;
-    const L = Number($("L").value) / 1000;
+function saveDimensions(){
+    try{
+        const av = [1,2,3,4].map(i=>getNumber("a"+i));
+        const bv = [1,2,3,4].map(i=>getNumber("b"+i));
+        const a = av.reduce((x,y)=>x+y,0)/4;
+        const b = bv.reduce((x,y)=>x+y,0)/4;
+        const L = getNumber("length");
 
-    if (![a,b,L].every(v => Number.isFinite(v) && v > 0)) {
-        throw new Error("Barcha o‘lchamlar musbat son bo‘lishi kerak.");
+        if([...av,...bv,L].some(x=>x<=0)) throw new Error("Barcha o‘lchamlar musbat bo‘lishi kerak.");
+
+        dimensions = {a,b,L};
+
+        $("dimensionResult").innerHTML =
+        `O‘rtacha a = ${a.toFixed(3)} mm<br>
+         O‘rtacha b = ${b.toFixed(3)} mm<br>
+         L = ${L.toFixed(2)} mm`;
+
+        $("status").textContent = "Sterjen o‘lchamlari tasdiqlandi.";
+    }catch(e){alert(e.message);}
+}
+
+function setInitial(){
+    try{
+        getNumber("n0");
+        initialSet = true;
+        $("status").textContent = "Boshlang‘ich n₀ ko‘rsatkichi belgilandi.";
+    }catch(e){alert(e.message);}
+}
+
+function currentMass(){
+    return loadIndex===0 ? 0 : masses[loadIndex-1];
+}
+
+function updateDrawing(){
+    const mass = currentMass();
+    const bend = mass===0 ? 0 : Math.min(mass*5,35);
+
+    $("massView").textContent = mass.toFixed(1)+" kg";
+    $("forceView").textContent = (mass*g).toFixed(2)+" N";
+    $("bendView").textContent = bend.toFixed(2)+" mm";
+    $("massSelect").value = mass===0 ? "0 kg" : mass.toFixed(1)+" kg";
+
+    $("beam").setAttribute("d",`M115 170 Q350 ${170+bend} 585 170`);
+    $("beamTop").setAttribute("d",`M115 161 Q350 ${161+bend} 585 161`);
+
+    const group = $("weights");
+    group.innerHTML = "";
+
+    for(let i=0;i<loadIndex;i++){
+        const y=190+i*23;
+        const rect=document.createElementNS("http://www.w3.org/2000/svg","rect");
+        rect.setAttribute("x",326);
+        rect.setAttribute("y",y);
+        rect.setAttribute("width",48);
+        rect.setAttribute("height",20);
+        rect.setAttribute("rx",3);
+        rect.setAttribute("fill","#e5a12b");
+        rect.setAttribute("stroke","#815416");
+        group.appendChild(rect);
+
+        const t=document.createElementNS("http://www.w3.org/2000/svg","text");
+        t.setAttribute("x",350);
+        t.setAttribute("y",y+14);
+        t.setAttribute("text-anchor","middle");
+        t.setAttribute("font-size","11");
+        t.setAttribute("fill","#17243a");
+        t.textContent="0.5 kg";
+        group.appendChild(t);
     }
 
-    return {a,b,L};
+    $("ringLine").setAttribute("y2",185+bend);
 }
 
-function updateMass() {
-    const mass = Number($("mass").value);
-    $("massText").textContent = mass.toFixed(1) + " kg";
-    $("forceResult").textContent = (mass*g).toFixed(2) + " N";
-    drawBeam(0);
+function addLoad(){
+    if(!dimensions){alert("Avval sterjen o‘lchamlarini tasdiqlang.");return;}
+    if(!initialSet){alert("Avval n₀ boshlang‘ich ko‘rsatkichini belgilang.");return;}
+    if(loadIndex>=4){alert("Eng katta yuk 2 kg.");return;}
+
+    loadIndex++;
+    updateDrawing();
+
+    $("status").textContent =
+    masses[loadIndex-1].toFixed(1)+" kg yuk qo‘shildi. n₁ ko‘rsatkichini kiriting.";
 }
 
-function drawBeam(deflectionMM) {
-    const mass = Number($("mass").value);
+function removeLoad(){
+    if(loadIndex<=0)return;
 
-    const bend = Math.min(deflectionMM * 180, 55);
+    if(loadIndex===4 && !data[3]?.down){
+        alert("Avval 2 kg yuk uchun kamayish ko‘rsatkichini yozing.");
+        return;
+    }
 
-    const path = `M 110 180 Q 350 ${180+bend} 590 180`;
+    loadIndex--;
+    updateDrawing();
 
-    $("beam").setAttribute("d", path);
-
-    const bottom = 180 + bend;
-
-    $("rope").setAttribute("y1", bottom);
-    $("rope").setAttribute("y2", bottom + 15);
-
-    $("weight").setAttribute("y", bottom + 15);
-    $("weightText").setAttribute("y", bottom + 37);
-
-    $("forceArrow").setAttribute("y1", bottom - 25);
-    $("forceArrow").setAttribute("y2", bottom);
-
-    $("weightText").textContent = mass.toFixed(1) + " kg";
+    $("status").textContent =
+    "Yuk kamaytirildi. Joriy yuk: "+currentMass().toFixed(1)+" kg";
 }
 
-function runExperiment() {
-    try {
-        const {a,b,L} = parameters();
+function expectedReading(mass){
+    const a=dimensions.a/1000;
+    const b=dimensions.b/1000;
+    const L=dimensions.L/1000;
+    const F=mass*g;
 
-        const mass = Number($("mass").value);
-        const force = mass * g;
+    const lambda=F*Math.pow(L,3)/(4*referenceE*a*Math.pow(b,3));
+    return getNumber("n0")-lambda*1000;
+}
 
-        // Markaziy yuklangan, ikki tayanchli sterjen.
-        // lambda = F * L^3 / (4 * E * a * b^3)
+function recordUp(){
+    try{
+        if(loadIndex===0){alert("Avval yuk qo‘shing.");return;}
+        const mass=currentMass();
+        const value=$("nUp").value.trim()===""?
+            expectedReading(mass):getNumber("nUp");
 
-        const exactDeflection =
-            force * Math.pow(L,3) /
-            (4 * referenceE * a * Math.pow(b,3));
+        const index=loadIndex-1;
+        if(!data[index]) data[index]={mass};
+        data[index].up=value;
 
-        // Virtual indikatorning 0.001 mm aniqligi.
-        const measured =
-            Math.round(exactDeflection * 100000) / 100000;
+        $("nUp").value=value.toFixed(5);
+        renderTable();
+        $("status").textContent=mass+" kg yuk ortishidagi ko‘rsatkich saqlandi.";
+    }catch(e){alert(e.message);}
+}
 
-        if (!Number.isFinite(measured) || measured <= 0) {
-            throw new Error("Egilish qiymatini aniqlab bo‘lmadi.");
+function recordDown(){
+    try{
+        if(loadIndex===0){alert("Avval yuk qo‘shing.");return;}
+        const mass=currentMass();
+        const index=loadIndex-1;
+
+        if(!data[index]?.up){
+            alert("Avval shu yuk uchun ortish ko‘rsatkichini yozing.");
+            return;
         }
 
-        currentDeflection = measured * 1000;
+        const value=$("nDown").value.trim()===""?
+            expectedReading(mass):getNumber("nDown");
 
-        $("deflection").value = currentDeflection.toFixed(5);
-        $("bendResult").textContent =
-            currentDeflection.toFixed(5) + " mm";
+        data[index].down=value;
+        $("nDown").value=value.toFixed(5);
 
-        $("forceResult").textContent = force.toFixed(2) + " N";
+        renderTable();
+        $("status").textContent=mass+" kg yuk kamayishidagi ko‘rsatkich saqlandi.";
 
-        drawBeam(currentDeflection);
-
-    } catch (error) {
-        alert(error.message);
-    }
-}
-
-function calculate() {
-    try {
-        const {a,b,L} = parameters();
-
-        const mass = Number($("mass").value);
-        const force = mass * g;
-
-        const lambdaMM = Number($("deflection").value);
-
-        if (!Number.isFinite(lambdaMM) || lambdaMM <= 0) {
-            throw new Error("Avval tajriba o'tkazing yoki egilishni kiriting.");
+        if(loadIndex<4){
+            $("status").textContent+=" Keyingi yukni qo‘shishingiz mumkin.";
         }
-
-        const lambda = lambdaMM / 1000;
-
-        const E =
-            force * Math.pow(L,3) /
-            (4 * a * Math.pow(b,3) * lambda);
-
-        const E_GPa = E / 1e9;
-
-        $("youngResult").textContent = E_GPa.toFixed(3) + " GPa";
-
-        const item = {
-            mass,
-            force,
-            deflection: lambdaMM,
-            young: E_GPa
-        };
-
-        results.push(item);
-        updateTable();
-        drawChart();
-
-        const average = results.reduce(
-            (sum, item) => sum + item.young, 0
-        ) / results.length;
-
-        $("average").textContent =
-            "O‘rtacha Yung moduli: " + average.toFixed(3) + " GPa";
-
-    } catch (error) {
-        alert(error.message);
-    }
+    }catch(e){alert(e.message);}
 }
 
-function updateTable() {
-    $("tableBody").innerHTML = "";
+function renderTable(){
+    $("results").innerHTML="";
 
-    results.forEach((item,index) => {
-        const row = document.createElement("tr");
+    data.forEach(item=>{
+        if(!item)return;
 
-        [
-            index + 1,
-            item.mass.toFixed(1) + " kg",
-            item.force.toFixed(2),
-            item.deflection.toFixed(5),
-            item.young.toFixed(3)
-        ].forEach(value => {
-            const cell = document.createElement("td");
-            cell.textContent = value;
-            row.appendChild(cell);
+        const n0=getNumber("n0");
+        const l1=item.up===undefined?null:Math.abs(item.up-n0);
+        const l2=item.down===undefined?null:Math.abs(item.down-n0);
+        const avg=l1!==null&&l2!==null?(l1+l2)/2:null;
+
+        const tr=document.createElement("tr");
+        const values=[
+            item.mass.toFixed(1),
+            n0.toFixed(3),
+            item.up===undefined?"—":item.up.toFixed(5),
+            item.down===undefined?"—":item.down.toFixed(5),
+            l1===null?"—":l1.toFixed(5),
+            l2===null?"—":l2.toFixed(5),
+            avg===null?"—":avg.toFixed(5)
+        ];
+
+        values.forEach(v=>{
+            const td=document.createElement("td");
+            td.textContent=v;
+            tr.appendChild(td);
         });
-
-        $("tableBody").appendChild(row);
+        $("results").appendChild(tr);
     });
 }
 
-function drawChart() {
-    const canvas = $("chart");
-    const ctx = canvas.getContext("2d");
+function calculate(){
+    try{
+        if(!dimensions)throw new Error("Avval o‘lchamlarni tasdiqlang.");
+        if(data.length!==4||data.some(x=>!x||x.up===undefined||x.down===undefined)){
+            throw new Error("To‘rtta yukning ortish va kamayish ko‘rsatkichlarini kiriting.");
+        }
 
-    const w = canvas.width;
-    const h = canvas.height;
+        const a=dimensions.a/1000;
+        const b=dimensions.b/1000;
+        const L=dimensions.L/1000;
+        const output=[];
 
-    ctx.clearRect(0,0,w,h);
+        data.forEach(item=>{
+            const n0=getNumber("n0");
+            const l1=Math.abs(item.up-n0)/1000;
+            const l2=Math.abs(item.down-n0)/1000;
+            const lambda=(l1+l2)/2;
 
-    const left = 65;
-    const right = w - 30;
-    const top = 25;
-    const bottom = h - 45;
+            if(lambda<=0)throw new Error("Egilish qiymati nol bo‘lishi mumkin emas.");
 
-    ctx.strokeStyle = "#71869e";
-    ctx.lineWidth = 2;
+            const F=item.mass*g;
+            const E=F*Math.pow(L,3)/(4*a*Math.pow(b,3)*lambda);
 
+            const area=a*b;
+            const sigma=F/area;
+            const strain=lambda/L;
+
+            output.push({mass:item.mass,F,l1:l1*1000,l2:l2*1000,lambda:lambda*1000,E:E/1e9,sigma,strain});
+        });
+
+        const average=output.reduce((s,x)=>s+x.E,0)/output.length;
+
+        $("calculation").innerHTML=
+        `O‘rtacha Yung moduli: <b>${average.toFixed(3)} GPa</b><br>
+        Eng katta yuk: ${output[3].mass} kg<br>
+        Mexanik kuchlanish (2 kg): ${(output[3].sigma/1e6).toFixed(3)} MPa<br>
+        Nisbiy deformatsiya (2 kg): ${output[3].strain.toExponential(4)}`;
+
+        $("conclusion").textContent=
+        `Tajriba davomida yog‘och sterjenga 0,5 kg dan 2 kg gacha yuklar qo‘yildi. `+
+        `O‘rtacha Yung moduli ${average.toFixed(3)} GPa deb hisoblandi. `+
+        `Yuk ortishi bilan sterjenning egilishi o‘zgarishi kuzatildi.`;
+
+        drawGraph(output);
+        window.calculatedResults=output;
+
+        $("status").textContent="Hisoblash muvaffaqiyatli yakunlandi.";
+    }catch(e){alert(e.message);}
+}
+
+function drawGraph(output=[]){
+    const c=$("chart");
+    const ctx=c.getContext("2d");
+    ctx.clearRect(0,0,c.width,c.height);
+
+    const left=65,right=620,top=25,bottom=255;
+    ctx.strokeStyle="#849bb5";
+    ctx.lineWidth=2;
     ctx.beginPath();
     ctx.moveTo(left,top);
     ctx.lineTo(left,bottom);
     ctx.lineTo(right,bottom);
     ctx.stroke();
 
-    ctx.fillStyle = "#d8e9ff";
-    ctx.font = "14px Arial";
-    ctx.fillText("Egilish (mm)", 12, 18);
-    ctx.fillText("Kuch (N)", right - 65, h - 12);
+    ctx.fillStyle="#d6e7f8";
+    ctx.font="13px Arial";
+    ctx.fillText("Egilish (mm)",10,18);
+    ctx.fillText("Yuk massasi (kg)",470,285);
 
-    if (results.length === 0) {
-        ctx.fillText("Tajriba natijalari hali mavjud emas.", 180, 130);
-        return;
-    }
+    if(!output.length)return;
 
-    const maxForce = Math.max(...results.map(x => x.force)) * 1.15;
-    const maxDef = Math.max(...results.map(x => x.deflection)) * 1.15;
+    const max=Math.max(...output.map(x=>x.lambda))*1.2||1;
+    const points=output.map(x=>({
+        x:left+x.mass/2*(right-left),
+        y:bottom-x.lambda/max*(bottom-top)
+    }));
 
-    ctx.strokeStyle = "#28425e";
-    ctx.fillStyle = "#a9bdd5";
-    ctx.lineWidth = 1;
-
-    for (let i=0; i<=5; i++) {
-        const y = bottom - i * (bottom-top) / 5;
-        ctx.beginPath();
-        ctx.moveTo(left,y);
-        ctx.lineTo(right,y);
-        ctx.stroke();
-
-        ctx.fillText((maxDef*i/5).toFixed(3), 5, y+4);
-    }
-
-    const points = results.map(item => ({
-        x: left + item.force/maxForce*(right-left),
-        y: bottom - item.deflection/maxDef*(bottom-top)
-    })).sort((a,b) => a.x-b.x);
-
-    ctx.strokeStyle = "#24c5f3";
-    ctx.lineWidth = 3;
+    ctx.strokeStyle="#25c8f4";
+    ctx.lineWidth=3;
     ctx.beginPath();
-
-    points.forEach((point,i) => {
-        if (i===0) ctx.moveTo(point.x,point.y);
-        else ctx.lineTo(point.x,point.y);
-    });
-
+    points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
     ctx.stroke();
 
-    ctx.fillStyle = "#f3b33e";
-
-    points.forEach(point => {
+    ctx.fillStyle="#f1b33e";
+    points.forEach(p=>{
         ctx.beginPath();
-        ctx.arc(point.x,point.y,5,0,Math.PI*2);
+        ctx.arc(p.x,p.y,5,0,Math.PI*2);
         ctx.fill();
     });
 }
 
-function downloadCSV() {
-    if (results.length === 0) {
-        alert("Avval tajriba o'tkazing.");
-        return;
-    }
+function downloadCSV(){
+    if(!window.calculatedResults){alert("Avval hisoblashni bajaring.");return;}
 
-    const rows = [
-        ["Massa (kg)","Kuch (N)","Egilish (mm)","Yung moduli (GPa)"],
-        ...results.map(item => [
-            item.mass,
-            item.force,
-            item.deflection,
-            item.young
-        ])
+    const rows=[
+        ["Yuk kg","Kuch N","Egilish ortish mm","Egilish kamayish mm","O‘rtacha egilish mm","Yung moduli GPa"],
+        ...window.calculatedResults.map(x=>[x.mass,x.F,x.l1,x.l2,x.lambda,x.E])
     ];
 
-    const csv = "\uFEFF" + rows.map(
-        row => row.join(";")
-    ).join("\n");
-
-    const blob = new Blob([csv], {type:"text/csv;charset=utf-8;"});
-    const url = URL.createObjectURL(blob);
-
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "yung_moduli_hisobot.csv";
+    const csv="\uFEFF"+rows.map(r=>r.join(";")).join("\n");
+    const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement("a");
+    link.href=url;
+    link.download="yung_moduli_laboratoriya.csv";
     link.click();
-
     URL.revokeObjectURL(url);
 }
 
-function resetLab() {
-    results = [];
-    currentDeflection = 0;
+function resetAll(){
+    if(!confirm("Barcha tajriba natijalari o‘chirilsinmi?"))return;
 
-    $("tableBody").innerHTML = "";
-    $("deflection").value = "";
-    $("youngResult").textContent = "— GPa";
-    $("bendResult").textContent = "— mm";
-    $("average").textContent = "O‘rtacha Yung moduli: —";
+    loadIndex=0;
+    initialSet=false;
+    dimensions=null;
+    data=[];
+    window.calculatedResults=null;
 
-    drawBeam(0);
-    drawChart();
+    $("results").innerHTML="";
+    $("nUp").value="";
+    $("nDown").value="";
+    $("dimensionResult").innerHTML="";
+    $("calculation").textContent="Hisoblash hali bajarilmadi.";
+    $("conclusion").textContent="Tajriba yakunlangach xulosa chiqariladi.";
+    $("chart").getContext("2d").clearRect(0,0,650,300);
+
+    updateDrawing();
+    $("status").textContent="Yangi tajriba boshlandi.";
 }
 
-$("mass").addEventListener("input",updateMass);
-
-$("a").addEventListener("input",() => drawBeam(0));
-$("b").addEventListener("input",() => drawBeam(0));
-$("L").addEventListener("input",() => drawBeam(0));
-
-updateMass();
-drawChart();
+updateDrawing();
+drawGraph();
 </script>
-
 </body>
 </html>
