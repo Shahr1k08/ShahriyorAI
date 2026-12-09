@@ -1,673 +1,415 @@
 
 import tkinter as tk
-from tkinter import ttk, messagebox, filedialog, simpledialog
-import csv
+from tkinter import ttk, messagebox, filedialog
 import math
+import csv
 from datetime import datetime
-from statistics import mean, stdev
-
-# =====================================================
-# YUNG MODULI - VIRTUAL FIZIK LABORATORIYA
-# Tibbiy va biologik fizika
-# =====================================================
-
-G = 9.81
 
 
 class YungLaboratory:
 
     def __init__(self, root):
         self.root = root
-        self.root.title("YUNG MODULI | VIRTUAL LABORATORY")
-        self.root.geometry("1250x820")
-        self.root.minsize(1050, 700)
-        self.root.configure(bg="#101827")
+        self.root.title("YUNG MODULI - VIRTUAL LABORATORIYA")
+        self.root.geometry("1100x750")
+        self.root.minsize(900, 650)
 
+        self.g = 9.81
         self.results = []
-        self.mass = 0.5
-        self.animation_value = 0
-        self.animation_running = False
+
+        self.mass = tk.DoubleVar(value=0.5)
+        self.a = tk.DoubleVar(value=20)
+        self.b = tk.DoubleVar(value=10)
+        self.length = tk.DoubleVar(value=500)
 
         self.create_interface()
         self.draw_lab()
 
-    # =================================================
-    # INTERFEYS
-    # =================================================
-
     def create_interface(self):
-
-        header = tk.Frame(
+        title = tk.Label(
             self.root,
+            text="YUNG MODULINI ANIQLASH",
+            font=("Arial", 22, "bold"),
             bg="#17243a",
-            height=75
-        )
-        header.pack(fill="x")
-        header.pack_propagate(False)
-
-        tk.Label(
-            header,
-            text="YUNG MODULI",
-            font=("Arial", 24, "bold"),
-            fg="#55c8ff",
-            bg="#17243a"
-        ).pack(side="left", padx=25, pady=15)
-
-        tk.Label(
-            header,
-            text="VIRTUAL PHYSICS LABORATORY",
-            font=("Arial", 11, "bold"),
             fg="white",
-            bg="#17243a"
-        ).pack(side="right", padx=25)
+            pady=15
+        )
+        title.pack(fill="x")
 
-        main = tk.Frame(self.root, bg="#101827")
-        main.pack(fill="both", expand=True, padx=12, pady=12)
+        subtitle = tk.Label(
+            self.root,
+            text="Qattiq jismlar va biologik to‘qimalarning elastik xususiyatlarini o‘rganish",
+            font=("Arial", 11),
+            fg="#555555"
+        )
+        subtitle.pack(pady=8)
 
-        left = tk.Frame(
+        main = tk.Frame(self.root)
+        main.pack(fill="both", expand=True, padx=15, pady=10)
+
+        left = tk.LabelFrame(
             main,
-            bg="#17243a",
-            width=360
+            text="LABORATORIYA PARAMETRLARI",
+            font=("Arial", 11, "bold"),
+            padx=12,
+            pady=12
         )
-        left.pack(side="left", fill="y", padx=7)
-        left.pack_propagate(False)
+        left.pack(side="left", fill="y", padx=5)
 
-        right = tk.Frame(
-            main,
-            bg="#17243a"
-        )
-        right.pack(
-            side="right",
-            fill="both",
-            expand=True,
-            padx=7
-        )
-
-        self.create_left_panel(left)
-        self.create_right_panel(right)
-
-    def section(self, parent, title):
+        self.add_input(left, "Sterjen eni a (mm):", self.a)
+        self.add_input(left, "Sterjen balandligi b (mm):", self.b)
+        self.add_input(left, "Tayanchlar oralig‘i L (mm):", self.length)
 
         tk.Label(
-            parent,
-            text=title,
-            bg="#17243a",
-            fg="#55c8ff",
-            font=("Arial", 12, "bold")
-        ).pack(anchor="w", padx=18, pady=12)
+            left,
+            text="Yuk massasi (kg)",
+            font=("Arial", 10, "bold")
+        ).pack(anchor="w", pady=(15, 3))
 
-    def create_left_panel(self, parent):
-
-        self.section(parent, "LABORATORIYA PARAMETRLARI")
-
-        self.entries = {}
-
-        fields = [
-            ("Sterjen eni a (mm)", "10"),
-            ("Sterjen qalinligi b (mm)", "10"),
-            ("Tayanchlar oralig'i L (mm)", "500"),
-            ("Boshlang'ich ko'rsatkich n0 (mm)", "0")
-        ]
-
-        for label, default in fields:
-            self.add_input(parent, label, default)
-
-        self.section(parent, "TAJRIBA YUKI")
-
-        self.mass_var = tk.DoubleVar(value=0.5)
-
-        self.mass_scale = tk.Scale(
-            parent,
+        tk.Scale(
+            left,
+            variable=self.mass,
             from_=0.5,
             to=2.0,
             resolution=0.5,
             orient="horizontal",
-            variable=self.mass_var,
-            bg="#17243a",
-            fg="white",
-            troughcolor="#55c8ff",
-            highlightthickness=0,
-            command=self.update_mass
-        )
-        self.mass_scale.pack(fill="x", padx=20)
+            length=220,
+            command=lambda value: self.draw_lab()
+        ).pack()
 
         self.mass_label = tk.Label(
-            parent,
+            left,
             text="0.5 kg",
-            bg="#17243a",
-            fg="#55c8ff",
-            font=("Arial", 18, "bold")
+            font=("Arial", 12, "bold"),
+            fg="#087ea4"
         )
         self.mass_label.pack()
 
-        self.add_button(
-            parent, "YUKNI QO'YISH",
-            self.animate, "#087eaa"
-        )
+        ttk.Button(
+            left,
+            text="YUKNI QO‘SHISH",
+            command=self.add_measurement
+        ).pack(fill="x", pady=8)
 
-        self.add_button(
-            parent, "NATIJANI HISOBLASH",
-            self.calculate, "#16865b"
-        )
+        ttk.Button(
+            left,
+            text="YUNG MODULINI HISOBLASH",
+            command=self.calculate
+        ).pack(fill="x", pady=5)
 
-        self.add_button(
-            parent, "GRAFIKNI KO'RISH",
-            self.show_graph, "#6652a3"
-        )
+        ttk.Button(
+            left,
+            text="GRAFIKNI KO‘RISH",
+            command=self.draw_graph
+        ).pack(fill="x", pady=5)
 
-        self.add_button(
-            parent, "CSV HISOBOT",
-            self.export_csv, "#9b6330"
-        )
+        ttk.Button(
+            left,
+            text="CSV HISOBOT",
+            command=self.export_csv
+        ).pack(fill="x", pady=5)
 
-        self.add_button(
-            parent, "YANGI TAJRIBA",
-            self.reset, "#a33d4c"
-        )
+        ttk.Button(
+            left,
+            text="YANGI TAJRIBA",
+            command=self.reset
+        ).pack(fill="x", pady=5)
 
-        self.section(parent, "LABORATORIYA MA'LUMOTI")
-
-        tk.Label(
-            parent,
-            text=(
-                "Formula:\n"
-                "E = F × L³ / (4 × a × b³ × λ)\n\n"
-                "F = m × g\n"
-                "g = 9.81 m/s²\n\n"
-                "O'lchov birligi: Pa"
-            ),
-            bg="#17243a",
-            fg="white",
-            justify="left",
-            font=("Arial", 11)
-        ).pack(anchor="w", padx=20, pady=5)
-
-    def create_right_panel(self, parent):
-
-        self.section(
-            parent,
-            "VIRTUAL LABORATORIYA QURILMASI"
-        )
+        right = tk.Frame(main)
+        right.pack(side="right", fill="both", expand=True, padx=5)
 
         self.canvas = tk.Canvas(
-            parent,
-            bg="#0b1423",
-            height=350,
-            highlightthickness=0
+            right,
+            height=260,
+            bg="white",
+            highlightthickness=1,
+            highlightbackground="#cccccc"
         )
-        self.canvas.pack(fill="x", padx=15, pady=10)
-
-        self.section(parent, "TAJRIBA NATIJALARI")
-
-        columns = (
-            "mass",
-            "force",
-            "deflection",
-            "young"
-        )
-
-        self.table = ttk.Treeview(
-            parent,
-            columns=columns,
-            show="headings",
-            height=9
-        )
-
-        headers = [
-            ("mass", "Massa (kg)"),
-            ("force", "Kuch (N)"),
-            ("deflection", "Egilish (mm)"),
-            ("young", "Yung moduli (GPa)")
-        ]
-
-        for key, title in headers:
-            self.table.heading(key, text=title)
-            self.table.column(
-                key,
-                width=140,
-                anchor="center"
-            )
-
-        self.table.pack(
-            fill="x",
-            padx=15,
-            pady=10
-        )
+        self.canvas.pack(fill="x", pady=5)
 
         self.status = tk.Label(
-            parent,
-            text="Tajriba boshlanishini kutmoqda...",
-            bg="#17243a",
-            fg="#55c8ff",
-            font=("Arial", 12, "bold")
+            right,
+            text="Tajriba boshlashga tayyor.",
+            font=("Arial", 11, "bold"),
+            fg="#087ea4"
         )
-        self.status.pack(pady=10)
+        self.status.pack(pady=8)
 
-        self.summary = tk.Label(
-            parent,
-            text="Tajribalar soni: 0",
-            bg="#17243a",
-            fg="white",
-            font=("Arial", 11)
-        )
-        self.summary.pack(pady=5)
+        columns = ("mass", "force", "deflection", "young")
 
-        style = ttk.Style()
-        style.theme_use("clam")
-
-        style.configure(
-            "Treeview",
-            background="#1e2d43",
-            foreground="white",
-            fieldbackground="#1e2d43",
-            rowheight=32,
-            font=("Arial", 10)
+        self.table = ttk.Treeview(
+            right,
+            columns=columns,
+            show="headings",
+            height=10
         )
 
-        style.configure(
-            "Treeview.Heading",
-            background="#087eaa",
-            foreground="white",
-            font=("Arial", 10, "bold")
+        self.table.heading("mass", text="Massa (kg)")
+        self.table.heading("force", text="Kuch (N)")
+        self.table.heading("deflection", text="Egilish (mm)")
+        self.table.heading("young", text="Yung moduli (GPa)")
+
+        self.table.column("mass", width=100, anchor="center")
+        self.table.column("force", width=100, anchor="center")
+        self.table.column("deflection", width=120, anchor="center")
+        self.table.column("young", width=140, anchor="center")
+
+        self.table.pack(fill="both", expand=True, pady=8)
+
+        self.result_label = tk.Label(
+            right,
+            text="O‘rtacha Yung moduli: —",
+            font=("Arial", 14, "bold"),
+            fg="#087ea4"
         )
+        self.result_label.pack(pady=10)
 
-    # =================================================
-    # KIRITISH MAYDONLARI
-    # =================================================
-
-    def add_input(self, parent, label, default):
-
-        frame = tk.Frame(parent, bg="#17243a")
-        frame.pack(fill="x", padx=20, pady=5)
-
+    def add_input(self, parent, label, variable):
         tk.Label(
-            frame,
+            parent,
             text=label,
-            bg="#17243a",
-            fg="white",
             font=("Arial", 10)
+        ).pack(anchor="w", pady=(7, 2))
+
+        tk.Entry(
+            parent,
+            textvariable=variable,
+            font=("Arial", 11),
+            width=20
         ).pack(anchor="w")
 
-        entry = tk.Entry(
-            frame,
-            bg="#263951",
-            fg="white",
-            insertbackground="white",
-            relief="flat",
-            font=("Arial", 11)
-        )
-
-        entry.insert(0, default)
-        entry.pack(fill="x", ipady=7, pady=4)
-
-        self.entries[label] = entry
-
-    def add_button(self, parent, text, command, color):
-
-        tk.Button(
-            parent,
-            text=text,
-            command=command,
-            bg=color,
-            fg="white",
-            activebackground="#55c8ff",
-            activeforeground="white",
-            relief="flat",
-            font=("Arial", 10, "bold"),
-            cursor="hand2"
-        ).pack(
-            fill="x",
-            padx=20,
-            pady=4,
-            ipady=8
-        )
-
-    # =================================================
-    # PARAMETRLARNI TEKSHIRISH
-    # =================================================
-
     def get_parameters(self):
+        a = self.a.get() / 1000
+        b = self.b.get() / 1000
+        L = self.length.get() / 1000
 
-        values = {}
+        if a <= 0 or b <= 0 or L <= 0:
+            raise ValueError("O‘lchamlar noldan katta bo‘lishi kerak.")
 
-        for label, entry in self.entries.items():
+        return a, b, L
 
-            try:
-                value = float(entry.get())
-
-                if not math.isfinite(value):
-                    raise ValueError()
-
-                if (
-                    label != "Boshlang'ich ko'rsatkich n0 (mm)"
-                    and value <= 0
-                ):
-                    raise ValueError()
-
-                values[label] = value
-
-            except ValueError:
-                raise ValueError(
-                    f"'{label}' maydoniga to'g'ri musbat son kiriting."
-                )
-
-        return values
-
-    # =================================================
-    # YUK VA ANIMATSIYA
-    # =================================================
-
-    def update_mass(self, value):
-
-        self.mass = float(value)
-
-        self.mass_label.config(
-            text=f"{self.mass:.1f} kg"
-        )
-
-        self.draw_lab()
-
-    def draw_lab(self, deflection=0):
-
+    def draw_lab(self):
         self.canvas.delete("all")
 
-        c = self.canvas
+        width = 650
+        center = width // 2
+        y = 115
 
-        # Tayanchlar
-        c.create_polygon(
-            110, 245, 145, 245, 127, 210,
-            fill="#8ca3b8"
+        mass = self.mass.get()
+        self.mass_label.config(text=f"{mass:.1f} kg")
+
+        self.canvas.create_text(
+            center, 20,
+            text="VIRTUAL STERJEN TAJRIBASI",
+            font=("Arial", 13, "bold"),
+            fill="#17243a"
         )
 
-        c.create_polygon(
-            520, 245, 555, 245, 537, 210,
-            fill="#8ca3b8"
+        self.canvas.create_line(
+            80, y, 570, y,
+            width=8,
+            fill="#087ea4"
         )
 
-        # Sterjenning egilgan shakli
-        points = []
-
-        for x in range(145, 521, 5):
-
-            ratio = (x - 145) / 375
-
-            bend = (
-                4 * ratio * (1 - ratio)
-                * deflection
-            )
-
-            points.extend([
-                x,
-                210 + bend
-            ])
-
-        c.create_line(
-            *points,
-            fill="#55c8ff",
-            width=9,
-            smooth=True
+        self.canvas.create_polygon(
+            100, y + 8, 80, y + 48, 120, y + 48,
+            fill="#777777"
         )
 
-        center = 332
-        bottom = 210 + deflection
+        self.canvas.create_polygon(
+            550, y + 8, 530, y + 48, 570, y + 48,
+            fill="#777777"
+        )
 
-        # Yuk osiladigan ip
-        c.create_line(
-            center, bottom,
-            center, bottom + 35,
-            fill="white",
+        self.canvas.create_line(
+            center, y - 5, center, y + 35,
+            fill="#d62728",
             width=3
         )
 
-        # Yuk
-        c.create_rectangle(
-            center - 35,
-            bottom + 35,
-            center + 35,
-            bottom + 90,
-            fill="#e29a37",
-            outline="white",
-            width=2
+        self.canvas.create_rectangle(
+            center - 28, y + 35,
+            center + 28, y + 70,
+            fill="#f0a000",
+            outline="#9b6500"
         )
 
-        c.create_text(
-            center,
-            bottom + 62,
-            text=f"{self.mass:.1f} kg",
-            fill="white",
-            font=("Arial", 12, "bold")
+        self.canvas.create_text(
+            center, y + 52,
+            text=f"{mass:.1f} kg",
+            font=("Arial", 10, "bold")
         )
 
-        c.create_text(
-            332, 285,
-            text="TAYANCHLAR ORALIG'I",
-            fill="#55c8ff",
-            font=("Arial", 11, "bold")
+        self.canvas.create_text(
+            center, 225,
+            text="Sterjen ikki tayanch orasida joylashgan",
+            font=("Arial", 10),
+            fill="#555555"
         )
 
-        c.create_line(
-            145, 300, 520, 300,
-            fill="#55c8ff",
-            arrow="both"
-        )
-
-        c.create_text(
-            332, 330,
-            text="Yog'och sterjenning egilish tajribasi",
-            fill="white",
-            font=("Arial", 11)
-        )
-
-    def animate(self):
-
-        if self.animation_running:
-            return
-
-        self.animation_running = True
-        self.animation_value = 0
-        self.animate_step()
-
-    def animate_step(self):
-
-        if self.animation_value > 22:
-
-            self.animation_running = False
-            return
-
-        self.draw_lab(self.animation_value)
-
-        self.animation_value += 1
-
-        self.root.after(
-            35,
-            self.animate_step
-        )
-
-    # =================================================
-    # YUNG MODULINI HISOBLASH
-    # =================================================
-
-    def calculate(self):
-
+    def add_measurement(self):
         try:
+            a, b, L = self.get_parameters()
+            mass = self.mass.get()
 
-            p = self.get_parameters()
+            force = mass * self.g
 
-            lam = simpledialog.askfloat(
-                "Shtangensirkul",
-                "Yuk ostidagi ko'rsatkichni kiriting (mm):",
-                parent=self.root
+            # Simulyatsiya uchun yog‘ochning taxminiy
+            # Yung moduli: 10 GPa.
+            E_reference = 10e9
+
+            # To‘g‘ri to‘rtburchak kesimli sterjen:
+            # lambda = F * L^3 / (4 * E * a * b^3)
+            deflection = (
+                force * L ** 3 /
+                (4 * E_reference * a * b ** 3)
             )
 
-            if lam is None:
-                return
+            deflection_mm = deflection * 1000
 
-            if not math.isfinite(lam):
-                raise ValueError("Noto'g'ri o'lchov.")
-
-            n0 = p[
-                "Boshlang'ich ko'rsatkich n0 (mm)"
-            ]
-
-            delta = abs(lam - n0)
-
-            if delta <= 0:
-                raise ValueError(
-                    "Egilish nol bo'lmasligi kerak."
-                )
-
-            # SI birliklariga o'tkazish
-            a = p["Sterjen eni a (mm)"] / 1000
-            b = p["Sterjen qalinligi b (mm)"] / 1000
-            L = p["Tayanchlar oralig'i L (mm)"] / 1000
-
-            deformation = delta / 1000
-
-            # Og'irlik kuchi
-            force = self.mass * G
-
-            # Yung moduli
-            E = (
-                force * L**3
-                / (
-                    4 * a * b**3
-                    * deformation
-                )
+            # Yung moduli:
+            # E = F * L^3 / (4 * a * b^3 * lambda)
+            young = (
+                force * L ** 3 /
+                (4 * a * b ** 3 * deflection)
             )
 
-            E_GPa = E / 1e9
+            young_gpa = young / 1e9
 
-            result = {
-                "date": datetime.now().strftime(
-                    "%d.%m.%Y %H:%M"
-                ),
-                "mass": self.mass,
+            item = {
+                "mass": mass,
                 "force": force,
-                "deflection": delta,
-                "young": E_GPa,
-                "young_pa": E
+                "deflection": deflection_mm,
+                "young": young_gpa
             }
 
-            self.results.append(result)
+            self.results.append(item)
 
             self.table.insert(
                 "",
                 "end",
                 values=(
-                    f"{self.mass:.2f}",
-                    f"{force:.3f}",
-                    f"{delta:.4f}",
-                    f"{E_GPa:.6f}"
+                    f"{mass:.1f}",
+                    f"{force:.2f}",
+                    f"{deflection_mm:.5f}",
+                    f"{young_gpa:.3f}"
                 )
             )
 
             self.status.config(
-                text=f"Yung moduli: {E_GPa:.6f} GPa"
+                text=f"{mass:.1f} kg yuk bilan tajriba bajarildi."
             )
 
-            self.summary.config(
-                text=f"Tajribalar soni: {len(self.results)}"
+        except (ValueError, tk.TclError) as error:
+            messagebox.showerror("Xatolik", str(error))
+
+    def calculate(self):
+        if not self.results:
+            messagebox.showwarning(
+                "Diqqat",
+                "Avval tajriba o'tkazing!"
             )
+            return
 
-            self.draw_lab(
-                min(delta * 10, 22)
-            )
+        average = sum(
+            item["young"] for item in self.results
+        ) / len(self.results)
 
-            messagebox.showinfo(
-                "Hisoblash natijasi",
-                f"Massa: {self.mass} kg\n"
-                f"Kuch: {force:.3f} N\n"
-                f"Egilish: {delta:.4f} mm\n"
-                f"Yung moduli: {E_GPa:.6f} GPa"
-            )
+        self.result_label.config(
+            text=f"O‘rtacha Yung moduli: {average:.3f} GPa"
+        )
 
-        except ValueError as error:
+        self.status.config(
+            text="Hisoblash muvaffaqiyatli yakunlandi."
+        )
 
-            messagebox.showerror(
-                "Kiritish xatosi",
-                str(error)
-            )
-
-    # =================================================
-    # GRAFIK
-    # =================================================
-
-    def show_graph(self):
-
+    def draw_graph(self):
         if len(self.results) < 2:
-
             messagebox.showwarning(
                 "Diqqat",
                 "Grafik uchun kamida 2 ta tajriba kerak."
             )
             return
 
-        try:
-            import matplotlib.pyplot as plt
+        window = tk.Toplevel(self.root)
+        window.title("TAJRIBA GRAFIGI")
+        window.geometry("650x450")
 
-        except ImportError:
+        graph = tk.Canvas(
+            window,
+            bg="white",
+            width=620,
+            height=390
+        )
+        graph.pack(fill="both", expand=True, padx=10, pady=10)
 
-            messagebox.showerror(
-                "Kutubxona topilmadi",
-                "Terminalda quyidagini bajaring:\npip install matplotlib"
-            )
+        x0, y0 = 65, 330
+        x1, y1 = 580, 40
+
+        graph.create_line(x0, y0, x1, y0, width=2)
+        graph.create_line(x0, y0, x0, y1, width=2)
+
+        graph.create_text(
+            320, 365,
+            text="Kuch (N)",
+            font=("Arial", 11)
+        )
+
+        graph.create_text(
+            25, 170,
+            text="Egilish (mm)",
+            angle=90,
+            font=("Arial", 10)
+        )
+
+        max_force = max(item["force"] for item in self.results)
+        max_deflection = max(
+            item["deflection"] for item in self.results
+        )
+
+        if max_force == 0 or max_deflection == 0:
             return
 
-        forces = [
-            r["force"] for r in self.results
-        ]
+        points = []
 
-        deflections = [
-            r["deflection"] for r in self.results
-        ]
+        for item in self.results:
+            x = x0 + item["force"] / max_force * (x1 - x0)
+            y = y0 - item["deflection"] / max_deflection * (y0 - y1)
+            points.append((x, y))
 
-        plt.figure(figsize=(9, 6))
+            graph.create_oval(
+                x - 5, y - 5, x + 5, y + 5,
+                fill="#087ea4",
+                outline=""
+            )
 
-        plt.plot(
-            forces,
-            deflections,
-            marker="o",
-            linewidth=2,
-            label="Tajriba natijalari"
+        points.sort(key=lambda point: point[0])
+
+        for i in range(len(points) - 1):
+            graph.create_line(
+                points[i][0], points[i][1],
+                points[i + 1][0], points[i + 1][1],
+                fill="#d62728",
+                width=2
+            )
+
+        graph.create_text(
+            320, 15,
+            text="KUCH VA EGILISH GRAFIGI",
+            font=("Arial", 13, "bold")
         )
-
-        plt.title(
-            "Kuch va egilish orasidagi bog'lanish"
-        )
-
-        plt.xlabel("Kuch (N)")
-        plt.ylabel("Egilish (mm)")
-
-        plt.grid(True)
-        plt.legend()
-        plt.tight_layout()
-
-        plt.savefig(
-            "yung_moduli_grafik.png",
-            dpi=300
-        )
-
-        plt.show()
-
-    # =================================================
-    # CSV HISOBOT
-    # =================================================
 
     def export_csv(self):
-
         if not self.results:
-
             messagebox.showwarning(
                 "Diqqat",
-                "Avval tajriba o'tkazing."
+                "Saqlash uchun natijalar mavjud emas."
             )
             return
 
         filename = filedialog.asksaveasfilename(
             defaultextension=".csv",
-            filetypes=[
-                ("CSV fayl", "*.csv")
-            ]
+            filetypes=[("CSV fayl", "*.csv")]
         )
 
         if not filename:
@@ -679,41 +421,29 @@ class YungLaboratory:
             newline="",
             encoding="utf-8-sig"
         ) as file:
-
-            writer = csv.writer(
-                file,
-                delimiter=";"
-            )
+            writer = csv.writer(file)
 
             writer.writerow([
-                "Sana",
                 "Massa (kg)",
                 "Kuch (N)",
                 "Egilish (mm)",
                 "Yung moduli (GPa)"
             ])
 
-            for r in self.results:
-
+            for item in self.results:
                 writer.writerow([
-                    r["date"],
-                    r["mass"],
-                    r["force"],
-                    r["deflection"],
-                    r["young"]
+                    item["mass"],
+                    item["force"],
+                    item["deflection"],
+                    item["young"]
                 ])
 
         messagebox.showinfo(
-            "Muvaffaqiyatli",
-            "Hisobot CSV formatida saqlandi."
+            "Tayyor",
+            "Natijalar CSV faylga saqlandi."
         )
 
-    # =================================================
-    # YANGI TAJRIBA
-    # =================================================
-
     def reset(self):
-
         if not messagebox.askyesno(
             "Tasdiqlash",
             "Barcha tajriba natijalarini tozalaysizmi?"
@@ -725,29 +455,19 @@ class YungLaboratory:
         for item in self.table.get_children():
             self.table.delete(item)
 
-        self.mass_var.set(0.5)
-        self.mass = 0.5
-        self.mass_label.config(text="0.5 kg")
+        self.result_label.config(
+            text="O‘rtacha Yung moduli: —"
+        )
 
         self.status.config(
-            text="Yangi tajriba boshlandi."
+            text="Yangi tajriba boshlashga tayyor."
         )
 
-        self.summary.config(
-            text="Tajribalar soni: 0"
-        )
-
+        self.mass.set(0.5)
         self.draw_lab()
-
-    # =================================================
-    # DASTURNI ISHGA TUSHIRISH
-    # =================================================
 
 
 if __name__ == "__main__":
-
     root = tk.Tk()
-
     app = YungLaboratory(root)
-
     root.mainloop()
